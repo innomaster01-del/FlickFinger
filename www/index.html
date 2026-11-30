@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#e3173e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>FlickFinger</title>
+<meta name="description" content="FlickFinger: פארק אקסטרים באצבעות. סקייט, רולר, קורקינט ו-BMX.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- fonts are bundled (copied from @fontsource by scripts/vendor.mjs), so the app works offline -->
+<link rel="stylesheet" href="fonts/anton/400.css">
+<link rel="stylesheet" href="fonts/rubik/500.css">
+<link rel="stylesheet" href="fonts/rubik/700.css">
+<link rel="stylesheet" href="fonts/rubik/900.css">
+<style>
+/* VOICE: loud, street, arcade — a skatepark at full saturation
+   IDEA: a fingerboard session — your thumbs are the rider
+   PICTURE: the full-screen 3D park, tinted in the discipline's colour
+   COLOUR and TYPE: one committed colour per discipline + white + near-black; Anton for numbers/tricks, Rubik for Hebrew
+   LAYOUT: HUD hugs the edges (safe areas); phone = joystick left, trick board right; desktop = keys + buttons like an arcade */
+:root{--c:#e3173e;--deep:#3a0712;--hi:#ffd23f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--c);color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font:16px/1.4 Rubik,system-ui,sans-serif;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#touch{position:fixed;inset:0;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 12px);direction:ltr}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logo{font-family:Anton,sans-serif;font-size:20px;font-style:italic;text-shadow:0 2px 0 var(--deep)}
+.logo b{color:var(--hi);font-weight:400}
+.letters{display:flex;gap:4px}
+.letters span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:14px Anton,sans-serif;background:rgba(0,0,0,.22);color:rgba(255,255,255,.45);transition:.3s}
+.letters span.on{background:var(--hi);color:var(--deep);transform:scale(1.12)}
+.btn{pointer-events:auto;border:0;background:rgba(0,0,0,.25);color:#fff;border-radius:999px;min-width:44px;height:44px;display:grid;place-items:center;cursor:pointer;font:700 15px Rubik,sans-serif}
+.btn:focus-visible,.tabs button:focus-visible,.cta:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tabs{pointer-events:auto;margin-top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.22);border-radius:14px;padding:4px;max-width:560px}
+.tabs button{border:0;background:none;color:#fff;font:15px Anton,sans-serif;letter-spacing:.04em;height:38px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--hi);color:var(--deep)}
+.row2{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
+.mode-name{font:30px/1 Anton,sans-serif;text-shadow:0 3px 0 var(--deep)}
+.lab{font:700 12px Rubik,sans-serif;opacity:.8;letter-spacing:.06em;margin-top:6px}
+.big{font:34px/1 Anton,sans-serif;text-shadow:0 3px 0 var(--deep)}
+.right{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.pill{pointer-events:auto;border:0;cursor:pointer;background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:0 14px;height:36px;font:700 14px Rubik,sans-serif;display:flex;gap:6px;align-items:center}
+.pill b{color:var(--hi)}
+.score{color:var(--hi)}
+#feed{position:fixed;left:0;right:0;top:31%;text-align:center;pointer-events:none;padding:0 16px}
+#tricks{font:clamp(22px,7vw,40px)/1.05 Anton,sans-serif;text-shadow:0 3px 0 var(--deep),0 0 24px rgba(0,0,0,.25);text-wrap:balance}
+#pts{font:clamp(18px,5vw,26px) Anton,sans-serif;color:var(--hi);text-shadow:0 2px 0 var(--deep);margin-top:4px}
+#flash{font:clamp(40px,13vw,72px)/1 Anton,sans-serif;font-style:italic;margin-top:6px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+#flash.show{opacity:1;transform:scale(1)}
+#flash.bail{color:#111;text-shadow:0 3px 0 #fff}
+#flash.perfect{color:var(--hi);text-shadow:0 4px 0 var(--deep)}
+#flash.clean{color:#fff;text-shadow:0 4px 0 var(--deep)}
+#balance{position:fixed;left:50%;top:24%;width:min(60vw,260px);height:14px;transform:translateX(-50%);border-radius:7px;background:rgba(0,0,0,.3);display:none}
+#balance i{position:absolute;top:-5px;width:6px;height:24px;border-radius:3px;background:#fff;left:50%;margin-left:-3px;box-shadow:0 0 0 3px var(--deep)}
+#balance:before{content:"";position:absolute;inset:0 30%;background:rgba(255,255,255,.25);border-radius:7px}
+#hint{position:fixed;left:16px;right:16px;direction:rtl;text-align:center;font:500 14px/1.45 Rubik,sans-serif;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.45);transition:opacity .3s}
+#hint b{color:var(--hi);font-weight:700}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translate(-50%,-20px);background:var(--hi);color:var(--deep);border-radius:16px;padding:10px 18px;font:700 16px Rubik,sans-serif;direction:rtl;opacity:0;transition:.35s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 0 var(--deep);z-index:3}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---- phone controls ---- */
+.only-touch,.only-desk{display:none}
+body.touch .only-touch,body.desk .only-desk{display:block}
+#joy{position:fixed;left:calc(env(safe-area-inset-left) + 22px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:136px;height:136px;border-radius:50%;background:rgba(0,0,0,.22);border:3px solid rgba(255,255,255,.55);pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#joy.float{transition:none}
+#joy span{position:absolute;left:0;right:0;top:-24px;text-align:center;font:700 12px Rubik;opacity:.85;direction:rtl}
+#pad{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:min(40vw,158px);aspect-ratio:1/2.15;max-height:44vh;pointer-events:none}
+#pad svg{width:100%;height:100%;overflow:visible;display:block}
+#pad .z{fill:rgba(255,255,255,0);transition:fill .12s}
+#pad .z.on{fill:rgba(255,210,63,.45)}
+#pad text{font:15px Anton,sans-serif;fill:#fff;text-anchor:middle;opacity:.9;letter-spacing:.04em}
+#pad text.s{font-size:11px;opacity:.75}
+#pdot{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.2);pointer-events:none;display:none}
+#spinRing{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px dashed rgba(255,255,255,.7);pointer-events:none;display:none}
+/* ---- desktop controls ---- */
+#keys{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:18px;direction:rtl;font:500 13px/1.7 Rubik;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px;pointer-events:none}
+#keys kbd{font:13px Anton,sans-serif;background:#fff;color:var(--deep);border-radius:5px;padding:0 6px;margin:0 2px;display:inline-block;min-width:20px;text-align:center}
+#dbtns{position:fixed;right:22px;bottom:22px;width:210px;height:200px}
+#dbtns button{position:absolute;border:0;border-radius:50%;background:rgba(0,0,0,.28);color:#fff;font:22px Anton,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
+#dbtns button:active,#dbtns button.hit{background:var(--hi);color:var(--deep)}
+#dbtns button small{display:block;font:11px Rubik;opacity:.85;margin-top:-2px}
+#replay{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,.55);border-radius:14px;padding:8px 16px;font:22px Anton,sans-serif;letter-spacing:.06em;pointer-events:none;text-align:center;z-index:3}
+#replay.show{display:flex}
+#replay i{width:12px;height:12px;border-radius:50%;background:#ff2d2d;animation:rec 1s infinite}
+#replay b{color:var(--hi);font-weight:400}
+#replay small{flex-basis:100%;font:500 12px Rubik;opacity:.85;letter-spacing:0;direction:rtl}
+@keyframes rec{50%{opacity:.2}}
+body.replaying #pad,body.replaying #joy,body.replaying #dbtns,body.replaying #keys,body.replaying #hint,body.replaying #pdot,body.replaying #spinRing{display:none!important}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 4px;font:700 15px Rubik;cursor:pointer}
+.tg input{width:22px;height:22px;accent-color:var(--hi)}
+/* overlays */
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:color-mix(in srgb,var(--deep) 55%,transparent);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);direction:rtl;touch-action:none;z-index:4}
+.ov.show{display:flex}
+.card{background:var(--c);border-radius:24px;padding:22px 20px;width:min(460px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 0 var(--deep);touch-action:pan-y}
+.card h2{margin:0 0 4px;font:900 26px/1.1 Rubik,sans-serif}
+.card p{margin:0 0 14px;opacity:.92}
+bdi{white-space:nowrap}
+.goal{display:grid;grid-template-columns:64px minmax(0,1fr) 28px;gap:12px;align-items:center;background:rgba(0,0,0,.2);border-radius:16px;padding:10px;margin-bottom:8px}
+.goal h3{margin:0;font:700 16px/1.25 Rubik,sans-serif}
+.goal small{display:block;opacity:.88;font-size:13px;line-height:1.4;margin-top:2px}
+.goal .ck{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.5);display:grid;place-items:center;font:900 16px Rubik}
+.goal.done .ck{background:var(--hi);border-color:var(--hi);color:var(--deep)}
+.goal.done h3{text-decoration:line-through;text-decoration-thickness:2px}
+.gest{width:64px;height:64px;border-radius:14px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.gest .dk{position:absolute;left:22px;top:6px;width:20px;height:52px;border-radius:10px;border:2px solid rgba(255,255,255,.7)}
+.gest i{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 3px rgba(0,0,0,.2)}
+.g-side i{left:8px;top:25px;animation:tapS 1.3s ease-in-out infinite}
+.g-circle .rot{position:absolute;inset:0;animation:twist 1.6s linear infinite}.g-circle i{left:25px;top:4px}
+.g-rail i{left:25px;top:25px;animation:sway 1.6s ease-in-out infinite}
+.g-tap i{left:25px;top:25px;animation:tap 1.2s ease-in-out infinite}
+.g-tap:after{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid #fff;opacity:.6}
+.g-key{display:grid;place-items:center;font:20px Anton,sans-serif}
+@keyframes tapS{0%,100%{transform:scale(1)}40%{transform:scale(.55)}}
+@keyframes twist{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
+@keyframes tap{0%,100%{transform:scale(1)}40%{transform:scale(.6)}}
+.cta{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--hi);color:var(--deep);font:900 18px Rubik,sans-serif;margin-top:12px;cursor:pointer;box-shadow:0 5px 0 var(--deep)}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 var(--deep)}
+.ghost{background:rgba(0,0,0,.25);color:#fff;box-shadow:none}
+.sl{display:grid;grid-template-columns:70px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:14px 0;font:700 15px Rubik}
+.sl input{width:100%;accent-color:var(--hi);height:28px}
+.sl output{text-align:left;font:18px Anton,sans-serif;direction:ltr}
+.howto{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
+.howto li{background:rgba(0,0,0,.18);border-radius:12px;padding:8px 12px}
+.howto b{color:var(--hi)}
+/* start */
+#start{background:var(--c);flex-direction:column;justify-content:space-between;text-align:center}
+#start .t{font:clamp(54px,18vw,104px)/.9 Anton,sans-serif;font-style:italic;text-shadow:0 6px 0 var(--deep);direction:ltr;margin-top:3vh}
+#start .t b{color:var(--hi);font-weight:400;display:block}
+#start .sub{font:500 16px/1.4 Rubik;opacity:.95;margin-top:10px}
+#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(440px,100%);direction:ltr;margin:0 auto}
+#modes button{height:44px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:16px Anton,sans-serif;cursor:pointer}
+#modes button.on{background:var(--hi);color:var(--deep)}
+#thumbs{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:520px;margin:22px auto 0;direction:ltr}
+.thumb{width:min(34vw,140px);aspect-ratio:1;border-radius:50%;border:3px dashed #fff;background:rgba(0,0,0,.22);position:relative;display:grid;place-items:center;font:700 14px Rubik;touch-action:none}
+.thumb svg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg);pointer-events:none}
+.thumb circle{fill:none;stroke:var(--hi);stroke-width:6;stroke-dasharray:100;stroke-dashoffset:100}
+.thumb.on{background:rgba(255,210,63,.3)}
+#startTxt{font:700 17px/1.4 Rubik;margin-top:14px}
+#startTxt small{display:block;font-weight:500;opacity:.85;font-size:13px}
+#goBtn{max-width:320px;margin:20px auto 0}
+#loader{position:fixed;inset:0;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9;transition:opacity .5s}
+#loader img{width:min(42vw,200px);border-radius:22%;box-shadow:0 10px 0 var(--deep);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+#loader .nm{font:clamp(40px,12vw,72px)/1 Anton,sans-serif;font-style:italic;text-shadow:0 5px 0 var(--deep);direction:ltr;animation:rise .6s .25s both}
+#loader .nm b{color:var(--hi);font-weight:400}
+#loader .bar{width:min(50vw,220px);height:6px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden;animation:rise .4s .45s both}
+#loader .bar i{display:block;height:100%;width:40%;background:var(--hi);border-radius:3px;animation:load 1s ease-in-out infinite}
+#loader .err{font:500 15px/1.5 Rubik,sans-serif;direction:rtl;text-align:center;max-width:300px;display:none}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+@keyframes rise{from{transform:translateY(16px);opacity:0}}
+@keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.applogo{width:min(26vw,120px);border-radius:22%;box-shadow:0 8px 0 var(--deep);display:block;margin:0 auto 10px}
+@media (orientation:landscape) and (max-height:520px){#start .t{font-size:44px;margin-top:0}.applogo{width:64px;margin-bottom:4px}#feed{top:22%}#pad{max-height:50vh}#joy{transform:scale(.85);transform-origin:0 100%}.thumb{width:110px}}
+@media (prefers-reduced-motion:reduce){.gest *{animation:none!important}#flash{transition:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="touch"></div>
+
+<div class="hud">
+  <div class="top">
+    <div class="logo">FLICK<b>FINGER</b></div>
+    <div class="letters" id="letters"></div>
+    <button class="btn" id="gear" aria-label="הגדרות"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="row2">
+    <div>
+      <div class="mode-name" id="mname">SKATEBOARD</div>
+      <div class="lab">KM/H</div>
+      <div class="big" id="spd">0</div>
+    </div>
+    <div class="right">
+      <button class="pill" id="goalsBtn">יעדים <b id="gcount">0/4</b></button>
+      <div class="lab">SCORE</div>
+      <div class="big score" id="score">0</div>
+    </div>
+  </div>
+</div>
+
+<div id="feed"><div id="tricks"></div><div id="pts"></div><div id="flash"></div></div>
+<div id="balance"><i></i></div>
+<div id="hint"></div>
+
+<!-- phone: left thumb joystick, right thumb trick board -->
+<div id="joy" class="only-touch"><span>נסיעה</span><i></i></div>
+<div id="pad" class="only-touch"></div>
+<div id="pdot"></div><div id="spinRing"></div>
+
+<!-- desktop: keys like an arcade cabinet -->
+<div id="keys" class="only-desk">
+  <div><span dir="ltr"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> / חיצים: נסיעה</div>
+  <div><span dir="ltr"><kbd>SPACE</kbd></span> קפיצה · <span dir="ltr"><kbd>1</kbd>–<kbd>0</kbd></span> טריקים</div>
+  <div><span dir="ltr"><kbd>Q</kbd><kbd>E</kbd></span> ספין · <span dir="ltr"><kbd>F</kbd></span> גראב (להחזיק)</div>
+</div>
+<div id="dbtns" class="only-desk">
+  <button data-k="jump" style="right:0;bottom:0;width:96px;height:96px;font-size:26px">JUMP</button>
+  <button data-k="1" style="right:118px;bottom:2px;width:58px;height:58px">1</button>
+  <button data-k="2" style="right:124px;bottom:72px;width:58px;height:58px">2</button>
+  <button data-k="3" style="right:72px;bottom:120px;width:58px;height:58px">3</button>
+  <button data-k="4" style="right:4px;bottom:118px;width:58px;height:58px">4</button>
+</div>
+
+<div id="toast"></div>
+<div id="replay"></div>
+
+<div class="ov show" id="start">
+  <div>
+    <img class="applogo" src="logo.svg" alt=""><div class="t">FLICK<b>FINGER</b></div>
+    <div class="sub">פארק אקסטרים: סקייט, רולר, קורקינט ו-BMX</div>
+  </div>
+  <div style="width:100%">
+    <div id="modes"></div>
+    <div class="only-touch">
+      <div id="thumbs">
+        <div class="thumb" id="thL"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>אגודל שמאל</div>
+        <div class="thumb" id="thR"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>אגודל ימין</div>
+      </div>
+      <div id="startTxt">שימו אגודל בכל עיגול והחזיקו<small>שמאל = נסיעה · ימין = הקרש והטריקים</small></div>
+    </div>
+    <div class="only-desk">
+      <button class="cta" id="goBtn">יאללה, לרכוב <span style="opacity:.7">(SPACE)</span></button>
+    </div>
+  </div>
+  <div></div>
+</div>
+
+<div class="ov" id="goals"><div class="card">
+  <h2 id="gtitle">היעדים</h2>
+  <p>ארבעה יעדים בכל ענף. ככה עושים כל אחד:</p>
+  <div id="glist"></div>
+  <button class="cta" id="gclose">יאללה, לרכוב</button>
+</div></div>
+
+<div class="ov" id="settings"><div class="card">
+  <h2>הגדרות</h2>
+  <label class="sl">מוזיקה<input type="range" id="vmus" min="0" max="100"><output id="omus"></output></label>
+  <label class="sl">סאונד<input type="range" id="vsfx" min="0" max="100"><output id="osfx"></output></label>
+  <label class="tg">גרפיקה HD (ברירת מחדל)<input type="checkbox" id="hdOn"></label>
+  <label class="tg">הילוך חוזר איטי אחרי טריק גדול<input type="checkbox" id="rOn"></label>
+  <ul class="howto" id="howto"></ul>
+  <button class="cta ghost" id="respawn">חזרה לנקודת ההתחלה</button>
+  <button class="cta ghost" id="reset">איפוס כל ההתקדמות</button>
+  <button class="cta" id="sclose">סגור</button>
+</div></div>
+
+<div id="loader"><img src="logo.svg" alt=""><div class="nm">FLICK<b>FINGER</b></div><div class="bar"><i></i></div><div class="err" id="loadErr">המשחק לא הצליח לעלות. סגרו ופתחו שוב את האפליקציה.</div></div>
+<script>setTimeout(function(){ if (!window.__ffReady) { var e = document.getElementById('loadErr'); if (e) e.style.display = 'block'; } }, 12000);</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+{
+const $ = s => document.querySelector(s);
+try { await Promise.race([document.fonts.load('120px Anton'), new Promise(r => setTimeout(r, 1500))]); } catch {}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const TAU = Math.PI * 2;
+const ease = t => { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('flick:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('flick:' + k, JSON.stringify(v)); } catch {} }
+};
+const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const PLUG = NATIVE ? window.Capacitor.Plugins : null;
+const buzz = ms => {
+  try {
+    if (PLUG && PLUG.Haptics) { const d = Array.isArray(ms) ? ms.filter((_, i) => i % 2 === 0).reduce((a, b) => a + b, 0) : ms; PLUG.Haptics.vibrate({ duration: Math.max(8, d) }); }
+    else navigator.vibrate && navigator.vibrate(ms);
+  } catch {}
+};
+if (PLUG) { try { PLUG.StatusBar.hide().catch(() => {}); } catch {} }
+
+/* ---------------- device ---------------- */
+const TOUCH = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(pointer: fine)').matches);
+document.body.classList.add(TOUCH ? 'touch' : 'desk');
+
+/* ---------------- modes & tricks ---------------- */
+// trick channels: roll (long axis), pitch (side axis), yaw (vertical), bars (handlebar), whip (frame/deck around the stem)
+const PI = Math.PI;
+const MODES = {
+  skate:   { tab:'SKATE', name:'SKATEBOARD', c:'#e3173e', ground:'#d91a3c', ramp:'#f2546b', sky:'#ff98a2', deep:'#3a0712', jump:5.0, max:12.5, cam:[1.6,0.8], grindY:-0.075, popK:1, popL:0.38,
+    pop:['OLLIE','NOLLIE'], grab:'INDY GRAB', grind:'50-50 GRIND', slide:'BOARDSLIDE', bigspin:['BS BIGSPIN','FS BIGSPIN'],
+    T:{ flip:    { n:['KICKFLIP','HEELFLIP'], d:0.5, p:350, f:(e,s)=>({ roll:-TAU*e*s }) },
+        shove:   { n:['BS SHOVE-IT','FS SHOVE-IT'], d:0.42, p:250, f:(e,s)=>({ yaw:PI*e*s }) },
+        shove360:{ n:['360 SHOVE-IT','FS 360 SHOVE-IT'], d:0.55, p:450, f:(e,s)=>({ yaw:TAU*e*s }) },
+        tre:     { n:['360 FLIP','LASER FLIP'], d:0.62, p:750, f:(e,s)=>({ roll:-TAU*e*s, yaw:TAU*e*s }) },
+        varial:  { n:['VARIAL KICKFLIP','VARIAL HEELFLIP'], d:0.55, p:550, f:(e,s)=>({ roll:-TAU*e*s, yaw:PI*e*s }) },
+        hard:    { n:['HARDFLIP','INWARD HEELFLIP'], d:0.58, p:650, f:(e,s)=>({ roll:-TAU*e*s, yaw:-PI*e*s, pitch:-Math.sin(PI*e) * 1.05 }) },
+        // fingerboard flicks and two-finger tricks
+        front:   { n:['FRONT FLIP','FRONT FLIP'], d:0.52, p:500, f:(e)=>({ pitch:-TAU*e }) },
+        imposs:  { n:['IMPOSSIBLE','IMPOSSIBLE'], d:0.55, p:600, f:(e)=>({ pitch:TAU*e, roll:Math.sin(PI*e)*0.35 }) },
+        scissor: { n:['SCISSOR FLIP','SCISSOR FLIP'], d:0.62, p:850, f:(e)=>({ pitch:-TAU*e, roll:-TAU*e }) },
+        split:   { n:['SPLIT SHOVE-IT','SPLIT SHOVE-IT'], d:0.48, p:450, f:(e,s)=>({ yaw:PI*e*s, roll:Math.sin(PI*e)*0.5 }) },
+        pinch:   { n:['PINCH FLIP','PINCH FLIP'], d:0.6, p:750, f:(e)=>({ roll:-TAU*e, yaw:PI*e, pitch:Math.sin(PI*e)*0.9 }) } } },
+  inline:  { tab:'INLINE', name:'INLINE SKATES', c:'#7b3cf0', ground:'#6f36e0', ramp:'#9466f5', sky:'#c3abff', deep:'#1f0b47', jump:5.0, max:13, cam:[1.75,0.9], grindY:-0.095, popK:0.35, popL:0.15,
+    pop:['AIR','FAKIE AIR'], grab:'TRUCK GRAB', grind:'SOUL GRIND',
+    T:{ flip:    { n:['BACKFLIP','FRONTFLIP'], d:0.6, p:450, f:(e,s)=>({ pitch:TAU*e*s }) },
+        shove:   { n:['CORK 360','FLAT 360'], d:0.55, p:350, f:(e,s)=>({ yaw:TAU*e*s, roll:Math.sin(PI*e)*0.9*s }) },
+        shove360:{ n:['FLAT 720','FLAT 720'], d:0.8, p:650, f:(e,s)=>({ yaw:2*TAU*e*s }) },
+        tre:     { n:['MISTY FLIP','RODEO FLIP'], d:0.72, p:800, f:(e,s)=>({ pitch:-TAU*e, yaw:TAU*e*s }) },
+        varial:  { n:['CORK 720','CORK 720'], d:0.85, p:850, f:(e,s)=>({ yaw:2*TAU*e*s, roll:Math.sin(PI*e)*0.9*s }) },
+        hard:    { n:['DOUBLE BACKFLIP','DOUBLE FRONTFLIP'], d:0.9, p:1000, f:(e,s)=>({ pitch:2*TAU*e*s }) } } },
+  scooter: { tab:'SCOOTER', name:'SCOOTER', c:'#ff6a13', ground:'#ee6210', ramp:'#ff8f45', sky:'#ffc596', deep:'#4a1a02', jump:5.1, max:12, cam:[2.2,1.1], grindY:-0.06, popK:0.55, popL:0.3,
+    pop:['BUNNY HOP','NOSE HOP'], grab:'NO FOOTER', grind:'FEEBLE GRIND',
+    T:{ flip:    { n:['TAILWHIP','BARSPIN'], d:0.48, p:350, f:(e,s)=> s < 0 ? { whip:TAU*e } : { bars:TAU*e } },
+        shove:   { n:['FLIPWHIP','FLIPWHIP'], d:0.55, p:450, f:(e,s)=>({ roll:-TAU*e*s }) },
+        shove360:{ n:['DOUBLE FLIPWHIP','DOUBLE FLIPWHIP'], d:0.8, p:850, f:(e,s)=>({ roll:-2*TAU*e*s }) },
+        tre:     { n:['DOUBLE WHIP','DOUBLE BARSPIN'], d:0.72, p:800, f:(e,s)=> s < 0 ? { whip:2*TAU*e } : { bars:2*TAU*e } },
+        varial:  { n:['WHIP BARSPIN','WHIP BARSPIN'], d:0.6, p:650, f:(e)=>({ whip:TAU*e, bars:-TAU*e }) },
+        hard:    { n:['TRIPLE WHIP','TRIPLE BARSPIN'], d:0.95, p:1100, f:(e,s)=> s < 0 ? { whip:3*TAU*e } : { bars:3*TAU*e } } } },
+  bmx:     { tab:'BMX', name:'BMX BIKE', c:'#1f6fff', ground:'#2163ea', ramp:'#4e8bff', sky:'#a5c6ff', deep:'#081d4d', jump:5.4, max:14, cam:[2.4,1.15], grindY:-0.255, popK:0.6, popL:0.4,
+    pop:['BUNNY HOP','ENDO HOP'], grab:'TABLETOP', grind:'DOUBLE PEG',
+    T:{ flip:    { n:['BARSPIN','TAILWHIP'], d:0.48, p:350, f:(e,s)=> s < 0 ? { bars:TAU*e } : { whip:TAU*e } },
+        shove:   { n:['X-UP','X-UP'], d:0.55, p:250, f:(e)=>({ bars:PI*Math.sin(PI*e) }) },
+        shove360:{ n:['DOUBLE X-UP','DOUBLE X-UP'], d:0.75, p:450, f:(e)=>({ bars:PI*Math.abs(Math.sin(TAU*e)) }) },
+        tre:     { n:['DOUBLE BARSPIN','DOUBLE WHIP'], d:0.75, p:800, f:(e,s)=> s < 0 ? { bars:2*TAU*e } : { whip:2*TAU*e } },
+        varial:  { n:['WHIP BARSPIN','WHIP BARSPIN'], d:0.62, p:650, f:(e)=>({ whip:TAU*e, bars:-TAU*e }) },
+        hard:    { n:['TRIPLE BARSPIN','TRIPLE WHIP'], d:0.95, p:1100, f:(e,s)=> s < 0 ? { bars:3*TAU*e } : { whip:3*TAU*e } } } }
+};
+// the same finger gestures in every discipline: where a discipline has no trick of its own, the gesture maps to one it has
+const ALIAS = {
+  inline:  { front:['flip', 1], imposs:['flip', -1], scissor:['varial', 1], split:['shove360', 1], pinch:['hard', 1] },
+  scooter: { front:['shove', 1], imposs:['tre', -1], scissor:['varial', 1], split:['shove360', 1], pinch:['hard', 1] },
+  bmx:     { front:['shove', 1], imposs:['tre', -1], scissor:['varial', 1], split:['shove360', 1], pinch:['hard', -1] }
+};
+function resolveTrick(m, type, s = 1) {
+  if (MODES[m].T[type]) return [type, s];
+  const a = ALIAS[m] && ALIAS[m][type]; return a ? [a[0], a[1] * (s < 0 ? -1 : 1)] : null;
+}
+const trickName = (m, type, s = 1) => { const r = resolveTrick(m, type, s); return r ? MODES[m].T[r[0]].n[r[1] < 0 ? 0 : 1] : ''; };
+const MODE_KEYS = Object.keys(MODES);
+const LETTERS = ['F','L','I','C','K'];
+let mode = store.get('mode', 'skate'); if (!MODES[mode]) mode = 'skate';
+let progress = store.get('progress', {});
+const prog = m => (progress[m] ||= { goals:[0,0,0,0], letters:[0,0,0,0,0], best:0 });
+const B = s => `<bdi>${s}</bdi>`;
+const goalDefs = m => {
+  const M = MODES[m], [fl, fr] = M.T.flip.n;
+  return TOUCH ? [
+    { g:'side', t:`לנחות ${B(fl)} או ${B(fr)}`, d:`הקישו על <b>הצד</b> של הקרש מימין: צד שמאל = ${B(fl)}, צד ימין = ${B(fr)}. מהקרקע זה קופץ ומסובב ביחד. נוחתים רק כשהטריק נגמר.` },
+    { g:'circle', t:`לנחות ספין ${B('360')}`, d:'באוויר, ציירו <b>עיגול</b> עם האגודל על הקרש. הוא מסתובב יחד עם האצבע. נוחתים ישר (0 או 180 מעלות).' },
+    { g:'rail', t:'גריינד של 2 שניות על מעקה', d:'קופצים ונוחתים על מעקה או על קצה של לדג׳. שומרים על איזון עם <b>האגודל השמאלי</b>, נגד הסמן.' },
+    { g:'tap', t:`לאסוף את האותיות ${B('F-L-I-C-K')}`, d:'חמש אותיות מרחפות בפארק: מעל הרמפות, ליד המעקות ומעל הקווטר. עוברים דרכן.' }
+  ] : [
+    { g:'key', k:'1 2', t:`לנחות ${B(fl)} או ${B(fr)}`, d:`מקש ${B('1')} = ${B(fl)}, מקש ${B('2')} = ${B(fr)}. מהקרקע זה קופץ ומסובב ביחד. נוחתים רק כשהטריק נגמר.` },
+    { g:'key', k:'Q E', t:`לנחות ספין ${B('360')}`, d:`באוויר מחזיקים ${B('Q')} או ${B('E')} עד 360, ומשחררים לפני הנחיתה.` },
+    { g:'key', k:'A D', t:'גריינד של 2 שניות על מעקה', d:`קופצים (${B('SPACE')}) על מעקה, ושומרים על איזון עם ${B('A')} / ${B('D')} נגד הסמן.` },
+    { g:'tap', t:`לאסוף את האותיות ${B('F-L-I-C-K')}`, d:'חמש אותיות מרחפות בפארק: מעל הרמפות, ליד המעקות ומעל הקווטר. עוברים דרכן.' }
+  ];
+};
+
+/* ---------------- renderer ---------------- */
+const canvas = $('#c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('#loader').textContent = 'הדפדפן הזה לא תומך בתלת־ממד'; throw e; }
+const HD = store.get('hd', true);
+const PR = () => Math.min(devicePixelRatio, HD ? (TOUCH ? 2.25 : 2) : 1.25);
+let prCap = PR();
+renderer.setPixelRatio(prCap);
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+scene.fog = new THREE.Fog(0xffffff, 45, 130);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.03, 400);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1.25);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2e2, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(HD ? 2048 : 1024, HD ? 2048 : 1024);
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 50 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+let composer = null;
+if (HD) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.32, 0.4, 0.96));
+  composer.addPass(new OutputPass());
+}
+
+/* ---------------- textures ---------------- */
+function canvasTex(w, h, draw, repeat) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  draw(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
+  return t;
+}
+function noise(g, w, h, amt, base) {
+  g.fillStyle = base; g.fillRect(0, 0, w, h);
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  g.putImageData(id, 0, 0);
+}
+const concreteTex = canvasTex(512, 512, (g, w, h) => {
+  noise(g, w, h, 26, '#f3f3f3');
+  for (let i = 0; i < 40; i++) { const x = Math.random() * w, y = Math.random() * h, r = 20 + Math.random() * 60, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+}, [18, 18]);
+const rampTex = canvasTex(512, 512, (g, w, h) => {
+  noise(g, w, h, 12, '#f7f7f7');
+  g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 3;
+  for (let i = 0; i <= 2; i++) { g.beginPath(); g.moveTo(0, i * h / 2); g.lineTo(w, i * h / 2); g.stroke(); }
+  g.fillStyle = 'rgba(0,0,0,.18)'; for (let x = 32; x < w; x += 128) for (let y = 16; y < h; y += 256) { g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
+}, [0.45, 0.45]);
+const linesTex = canvasTex(1024, 1024, (g, w, h) => {
+  g.lineWidth = 7; g.strokeStyle = 'rgba(255,255,255,.9)';
+  g.beginPath(); g.arc(w / 2, h / 2 + 90, 150, 0, TAU); g.stroke();
+  g.beginPath(); g.arc(w / 2, h / 2 + 90, 300, 0, TAU); g.stroke();
+  g.strokeRect(40, 40, w - 80, h - 80);
+  g.setLineDash([30, 24]); g.beginPath(); g.moveTo(w / 2, 40); g.lineTo(w / 2, h - 40); g.stroke();
+});
+const gripTex = canvasTex(256, 256, (g, w, h) => {
+  noise(g, w, h, 70, '#26262a');
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+  for (let i = 0; i < d.length; i += 4) if (Math.random() < 0.03) { d[i] = d[i + 1] = d[i + 2] = 120 + Math.random() * 60; }
+  g.putImageData(id, 0, 0);
+}, [2.5, 9]);
+const plyTex = canvasTex(64, 16, (g, w) => {
+  const cols = ['#e9cf9b', '#c8352b', '#f2c94c', '#e9cf9b', '#2e6bd8', '#e9cf9b', '#f2c94c', '#c8352b', '#e9cf9b'];
+  cols.forEach((c, i) => { g.fillStyle = c; g.fillRect(i * w / cols.length, 0, w / cols.length + 1, 16); });
+});
+function deckArt(color) {
+  return canvasTex(256, 1024, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, color); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, color);
+    g.fillStyle = color; g.fillRect(0, 0, w, h);
+    g.save(); g.globalAlpha = 0.22; g.fillStyle = '#000';
+    for (let y = -w; y < h; y += 70) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + w); g.lineTo(w, y + w + 26); g.lineTo(0, y + 26); g.fill(); }
+    g.restore();
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(w / 2, h * 0.5, 92, 0, TAU); g.fill();
+    g.fillStyle = '#111'; g.beginPath(); g.arc(w / 2, h * 0.5, 78, 0, TAU); g.fill();
+    g.save(); g.translate(w / 2, h * 0.5); g.rotate(-Math.PI / 2);
+    g.font = 'italic 150px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 14; g.strokeStyle = '#111'; g.strokeText('FLICK', 0, 6); g.fillStyle = '#fff'; g.fillText('FLICK', 0, 0);
+    g.restore();
+    g.font = '40px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff';
+    g.fillText('PARK', w / 2, h * 0.84); g.fillText('★ ★ ★', w / 2, h * 0.16);
+  });
+}
+function graffiti(text, rot = -0.08) {
+  return canvasTex(512, 256, (g, w, h) => {
+    g.translate(w / 2, h / 2); g.rotate(rot);
+    g.font = 'italic 120px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const tw = g.measureText(text).width; if (tw > w * 0.9) g.scale(w * 0.9 / tw, w * 0.9 / tw);
+    g.lineWidth = 16; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(text, 0, 6);
+    g.fillStyle = '#fff'; g.fillText(text, 0, 0);
+    g.lineWidth = 3; g.strokeStyle = '#ffd23f'; g.strokeText(text, 0, 0);
+  });
+}
+const decal = (text, rot) => new THREE.MeshBasicMaterial({ map: graffiti(text, rot), transparent: true, depthWrite: false, opacity: 0.92, polygonOffset: true, polygonOffsetFactor: -2 });
+const radialTex = (stops) => canvasTex(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); stops.forEach(s => gr.addColorStop(s[0], s[1])); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+
+/* ---------------- materials ---------------- */
+const M = {
+  ground: new THREE.MeshStandardMaterial({ color: 0xd91a3c, roughness: 0.9, map: concreteTex }),
+  outer:  new THREE.MeshStandardMaterial({ color: 0xb01530, roughness: 1 }),
+  ramp:   new THREE.MeshStandardMaterial({ color: 0xf2546b, roughness: 0.6, map: rampTex }),
+  rampSide: new THREE.MeshStandardMaterial({ color: 0xb01530, roughness: 0.85 }),
+  ledge:  new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.85, map: concreteTex }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xf2f4f7, metalness: 1, roughness: 0.12 }),
+  alu:    new THREE.MeshStandardMaterial({ color: 0xc9cfd6, metalness: 1, roughness: 0.32 }),
+  blackAno: new THREE.MeshStandardMaterial({ color: 0x1d1f23, metalness: 0.6, roughness: 0.32 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.92 }),
+  fabric: new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 1 }),
+  ure:    new THREE.MeshPhysicalMaterial({ color: 0xf7f2e6, roughness: 0.38, clearcoat: 0.3 }),
+  ureHi:  new THREE.MeshPhysicalMaterial({ color: 0xffd23f, roughness: 0.35, clearcoat: 0.4 }),
+  bush:   new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.5 }),
+  shell:  new THREE.MeshPhysicalMaterial({ color: 0xf6f6f8, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 }),
+  paint:  new THREE.MeshPhysicalMaterial({ color: 0xe3173e, metalness: 0.35, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06 }),
+  grip:   new THREE.MeshStandardMaterial({ map: gripTex, roughness: 1 }),
+  ply:    new THREE.MeshStandardMaterial({ map: plyTex, roughness: 0.6 }),
+  art:    new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1 })
+};
+
+/* ---------------- park: height field ---------------- */
+const HALF = 32, QR = 4, QDMAX = QR * 0.96, QHMAX = QR - Math.sqrt(QR * QR - QDMAX * QDMAX);
+const FEAT = [], QPS = [], RAILS = [], park = new THREE.Group(); scene.add(park);
+const fwdOf = yaw => [Math.sin(yaw), Math.cos(yaw)];
+function H(x, z) {
+  let h = 0;
+  for (const f of FEAT) {
+    const dx = x - f.x, dz = z - f.z, u = dx * f.s + dz * f.c, v = dx * f.c - dz * f.s;
+    if (Math.abs(v) > f.w / 2 || Math.abs(u) > f.len / 2) continue;
+    let fh;
+    if (f.type === 'kick') fh = f.h * (u + f.len / 2) / f.len;
+    else if (f.type === 'ledge') fh = f.h;
+    else { const au = Math.abs(u), r = (f.len - f.top) / 2; fh = au <= f.top / 2 ? f.h : f.h * (f.len / 2 - au) / r; }
+    if (fh > h) h = fh;
+  }
+  for (const q of QPS) {
+    const d = (x - q.ox) * q.nx + (z - q.oz) * q.nz;
+    if (d <= 0) continue;
+    const dd = Math.min(d, QDMAX), fh = QR - Math.sqrt(QR * QR - dd * dd);
+    if (fh > h) h = fh;
+  }
+  return h;
+}
+function grad(x, z) { const e = 0.04; return [(H(x + e, z) - H(x - e, z)) / (2 * e), (H(x, z + e) - H(x, z - e)) / (2 * e)]; }
+function placeBasis(mesh, fx, fz, cx, cz, zOff) {
+  const f = new THREE.Vector3(fx, 0, fz), up = new THREE.Vector3(0, 1, 0), r = new THREE.Vector3().crossVectors(f, up);
+  mesh.matrixAutoUpdate = false; mesh.matrix.makeBasis(f, up, r).setPosition(cx - r.x * zOff, 0, cz - r.z * zOff);
+}
+function shapeMesh(pts, depth, mat) {
+  const s = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1])));
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 24 });
+  const m = new THREE.Mesh(g, [M.rampSide, mat]); m.castShadow = m.receiveShadow = true; return m;
+}
+function coping(x, y, z, yaw, len) {
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 14), M.chrome);
+  c.rotation.z = Math.PI / 2; c.rotation.y = yaw; c.position.set(x, y, z); c.castShadow = true; park.add(c);
+}
+function addKicker(x, z, yaw, w, len, h, label) {
+  const [s, c] = fwdOf(yaw);
+  FEAT.push({ type:'kick', x, z, s, c, w, len, h });
+  const m = shapeMesh([[-len / 2, 0], [len / 2, 0], [len / 2, h], [len / 2 - 0.02, h]], w, M.ramp);
+  placeBasis(m, s, c, x, z, w / 2); park.add(m);
+  coping(x + s * len / 2, h, z + c * len / 2, yaw, w);
+  if (label) {
+    const ang = Math.atan2(h, len), wd = Math.min(w * 0.85, 2.6);
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(wd, wd / 2), decal(label));
+    const n = new THREE.Vector3(-s * Math.sin(ang), Math.cos(ang), -c * Math.sin(ang));
+    const up = new THREE.Vector3(s * Math.cos(ang), Math.sin(ang), c * Math.cos(ang));
+    d.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up, n), up, n));
+    d.position.set(x, h / 2 + 0.02, z); park.add(d);
+  }
+}
+function addFunbox(x, z, yaw, w, len, top, h) {
+  const [s, c] = fwdOf(yaw);
+  FEAT.push({ type:'box', x, z, s, c, w, len, top, h });
+  const m = shapeMesh([[-len / 2, 0], [len / 2, 0], [top / 2, h], [-top / 2, h]], w, M.ramp);
+  placeBasis(m, s, c, x, z, w / 2); park.add(m);
+  for (const sg of [-1, 1]) coping(x + s * sg * top / 2, h, z + c * sg * top / 2, yaw, w);
+}
+function addQP(ox, oz, nx, nz) {
+  QPS.push({ ox, oz, nx, nz });
+  const pts = [];
+  for (let i = 0; i <= 28; i++) { const d = QDMAX * i / 28; pts.push([d, QR - Math.sqrt(QR * QR - d * d)]); }
+  pts.push([QDMAX + 1.6, QHMAX], [QDMAX + 1.6, 0]);
+  const len = HALF * 2 + 4, m = shapeMesh(pts, len, M.ramp);
+  placeBasis(m, nx, nz, ox, oz, len / 2); park.add(m);
+  coping(ox + nx * QDMAX, QHMAX, oz + nz * QDMAX, Math.atan2(nx, nz), len);
+}
+function addRail(ax, az, bx, bz, y, onTopOf = 0, visible = true) {
+  const a = new THREE.Vector3(ax, y, az), b = new THREE.Vector3(bx, y, bz);
+  RAILS.push({ a, b, len: a.distanceTo(b), dir: b.clone().sub(a).normalize() });
+  if (!visible) return;
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, a.distanceTo(b), 14), M.chrome);
+  bar.position.copy(a).add(b).multiplyScalar(0.5); bar.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+  bar.castShadow = true; park.add(bar);
+  const n = Math.max(2, Math.round(a.distanceTo(b) / 3) + 1);
+  for (let i = 0; i < n; i++) {
+    const p = a.clone().lerp(b, 0.04 + 0.92 * i / (n - 1));
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, y - onTopOf, 10), M.chrome);
+    post.position.set(p.x, onTopOf + (y - onTopOf) / 2, p.z); post.castShadow = true; park.add(post);
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.015, 16), M.alu); foot.position.set(p.x, onTopOf + 0.008, p.z); park.add(foot);
+  }
+}
+function addLedge(x, z, yaw, len, w, h) {
+  const [s, c] = fwdOf(yaw);
+  FEAT.push({ type:'ledge', x, z, s, c, w, len, h });
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, len, 3, 0.02), M.ledge);
+  m.position.set(x, h / 2, z); m.rotation.y = yaw; m.castShadow = m.receiveShadow = true; park.add(m);
+  const r = [c, -s]; // right vector in xz (perpendicular)
+  for (const sg of [-1, 1]) {
+    const ex = x + r[0] * sg * w / 2, ez = z + r[1] * sg * w / 2;
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, len), M.alu);
+    edge.position.set(ex, h - 0.012, ez); edge.rotation.y = yaw; park.add(edge);
+    addRail(ex - s * len / 2, ez - c * len / 2, ex + s * len / 2, ez + c * len / 2, h, 0, false);
+  }
+}
+
+/* ground */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 8, HALF * 2 + 8), M.ground);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; park.add(ground);
+const lines = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 - 8, HALF * 2 - 8), new THREE.MeshBasicMaterial({ map: linesTex, transparent: true, opacity: 0.4, depthWrite: false }));
+lines.rotation.x = -Math.PI / 2; lines.position.y = 0.005; park.add(lines);
+const outer = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), M.outer);
+outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; park.add(outer);
+
+/* layout */
+addQP(0, -(HALF - QR), 0, -1); addQP(0, HALF - QR, 0, 1); addQP(HALF - QR, 0, 1, 0); addQP(-(HALF - QR), 0, -1, 0);
+addKicker(0, -9, Math.PI, 3.2, 2.8, 1.0, 'SEND IT');
+addKicker(16, 8, Math.PI / 2, 3, 3.2, 1.25, 'FLICK');
+addKicker(-18, -18, Math.PI, 3, 2.4, 0.8, 'POP');
+addFunbox(-14, 2, 0, 5, 12, 5, 1.2);
+addFunbox(8, -20, Math.PI / 2, 6, 10, 3, 0.9);
+addRail(8, -5, 8, 9, 0.55);
+addRail(15, -11, 25, -11, 0.6);
+addRail(-14, -1.6, -14, 5.6, 1.62, 1.2);
+addRail(-6, 18, 6, 18, 0.5);
+addLedge(-4, -16, Math.PI / 2, 6, 0.7, 0.45);
+addLedge(21, 18, 0, 6, 0.7, 0.5);
+
+const putDecal = (txt, x, y, z, rx, ry, w) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2), decal(txt)); d.position.set(x, y, z); d.rotation.set(rx, ry, 0, 'YXZ'); park.add(d); };
+putDecal('FLICKFINGER', 0, 0.02, 4, -Math.PI / 2, Math.PI, 7);
+putDecal('SKATE OR DIE', 8, 0.92, -20, -Math.PI / 2, -Math.PI / 2, 4);
+putDecal('GRIND', -11.49, 0.6, 2, 0, Math.PI / 2, 2.4);
+putDecal('AIR', -16.51, 0.6, 2, 0, -Math.PI / 2, 2.2);
+
+/* scenery */
+const wallTxt = ['FLICKFINGER', 'NO FEAR', 'SEND IT', 'STAY RAD'];
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2, dist = HALF + 2.2;
+  const bb = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), decal(wallTxt[i], -0.05));
+  bb.position.set(Math.sin(a) * (dist + 0.1), QHMAX + 3.4, Math.cos(a) * (dist + 0.1)); bb.lookAt(0, QHMAX + 3, 0); park.add(bb);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(11, 5.6, 0.3), M.rampSide);
+  back.position.set(Math.sin(a) * (dist + 0.35), QHMAX + 3.4, Math.cos(a) * (dist + 0.35)); back.lookAt(0, QHMAX + 3.4, 0); park.add(back);
+}
+{
+  const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, 0.5, 0);
+  const inst = new THREE.InstancedMesh(g, M.rampSide, 60), m4 = new THREE.Matrix4();
+  for (let i = 0; i < 60; i++) {
+    const a = i / 60 * TAU + Math.sin(i * 7.3) * 0.05, r = 62 + (i * 37 % 30), w = 6 + (i * 13 % 9), hh = 8 + (i * 29 % 26);
+    m4.compose(new THREE.Vector3(Math.sin(a) * r, 0, Math.cos(a) * r), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, -a, 0)), new THREE.Vector3(w, hh, 6 + i % 5));
+    inst.setMatrixAt(i, m4);
+  }
+  park.add(inst);
+}
+
+/* ---------------- letters ---------------- */
+const LETTER_POS = [[0, 2.4, -13], [-14, 2.7, 2], [8, 1.6, 7.5], [-10, 4.3, -31.3], [20.5, 2.6, 8]];
+const letterSprites = LETTERS.map((L, i) => {
+  const tex = canvasTex(128, 128, (g) => {
+    g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(64, 64, 58, 0, TAU); g.fill();
+    g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
+    g.fillStyle = '#1b1b1b'; g.font = '78px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L, 64, 70);
+  });
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex })); sp.scale.setScalar(0.9); sp.position.set(...LETTER_POS[i]); scene.add(sp); return sp;
+});
+$('#letters').innerHTML = LETTERS.map(l => `<span>${l}</span>`).join('');
+
+/* ---------------- geometry helpers ---------------- */
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const shade = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+function mesh(geo, mat, x = 0, y = 0, z = 0) { const m = shade(new THREE.Mesh(geo, mat)); m.position.set(x, y, z); return m; }
+function rbox(w, h, d, r, mat, x, y, z) { return mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2, h / 2, d / 2) * 0.999), mat, x, y, z); }
+function cylX(r, len, mat, x, y, z, seg = 20) { const m = mesh(new THREE.CylinderGeometry(r, r, len, seg), mat, x, y, z); m.rotation.z = Math.PI / 2; return m; }
+function tube(a, b, r, mat, seg = 14) {
+  const A = Array.isArray(a) ? V3(...a) : a, Bv = Array.isArray(b) ? V3(...b) : b;
+  const m = mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(Bv), seg), mat);
+  m.position.copy(A).add(Bv).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V3(0, 1, 0), Bv.clone().sub(A).normalize()); return m;
+}
+function curveTube(pts, r, mat, seg = 48) { return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), seg, r, 12), mat); }
+function lathe(pts, mat, seg = 32) { const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg); g.rotateZ(Math.PI / 2); return mesh(g, mat); }
+// wheel profile: r = outer radius, w = width (axis = x)
+function wheel(r, w, ureMat, coreMat, hubR) {
+  const g = new THREE.Group();
+  const h = w / 2, lip = Math.min(0.006, r * 0.2);
+  g.add(lathe([[hubR, -h], [r - lip * 1.6, -h], [r - lip * 0.5, -h * 0.82], [r, -h * 0.45], [r, h * 0.45], [r - lip * 0.5, h * 0.82], [r - lip * 1.6, h], [hubR, h]], ureMat, 40));
+  if (coreMat) {
+    g.add(lathe([[hubR * 0.35, -h * 1.02], [hubR, -h * 1.02], [hubR, h * 1.02], [hubR * 0.35, h * 1.02]], coreMat, 24));
+    g.add(cylX(hubR * 0.45, w * 1.08, M.blackAno, 0, 0, 0, 16));
+  }
+  return g;
+}
+function extrudeX(shapePts, depth, mat, bevel) { // shape in (z,y) plane, extruded along x, centered
+  const s = new THREE.Shape(); shapePts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: !!bevel, bevelThickness: bevel || 0, bevelSize: bevel || 0, bevelSegments: 4, curveSegments: 18 });
+  g.rotateY(-Math.PI / 2); g.translate(depth / 2, 0, 0); return mesh(g, mat);
+}
+
+/* ---------------- skateboard ---------------- */
+// Deck to real dimensions: 32" x 8.25" popsicle, 14.25" wheelbase, tail kick 19.5°, nose kick 21°.
+// (Kick profile and dimensions after Luis Alberto Martínez Riancho's "Board Motion", MIT licensed CodePen.)
+const DECK = { tail: -0.4, nose: 0.413, W: 0.2095, T: 0.0112, rEnd: 0.098, noseKick: { start: 0.243, a: 21 * PI / 180 }, tailKick: { start: 0.241, a: 19.5 * PI / 180 }, concave: 0.0062, plateZ: 0.208 };
+function deckLift(x, z) {
+  const K = z > 0 ? DECK.noseKick : DECK.tailKick, d = Math.abs(z) - K.start, c = 0.07, t = Math.tan(K.a);
+  const kick = d <= 0 ? 0 : d < c ? t * d * d / (2 * c) : t * (d - c / 2);
+  return DECK.concave * Math.pow(x / (DECK.W / 2), 2) + kick;
+}
+function deckGeometry() {
+  const { tail, nose, W, T, rEnd } = DECK, segL = 96, NU = 14, NE = 6;
+  const hw = z => { const end = z > 0 ? nose : -tail, a = Math.abs(z), zc = end - rEnd; return Math.max(0.005, a <= zc ? W / 2 : Math.sqrt(Math.max(0, rEnd * rEnd - (a - zc) * (a - zc))) * (W / 2) / rEnd); };
+  const ring = [];
+  for (let i = 0; i <= NU; i++) ring.push({ k:'top', u:-1 + 2 * i / NU });
+  for (let k = 1; k < NE; k++) ring.push({ k:'edge', u:1, ang:PI / 2 - PI * k / NE, f:k / NE });
+  for (let i = 0; i <= NU; i++) ring.push({ k:'bot', u:1 - 2 * i / NU });
+  for (let k = 1; k < NE; k++) ring.push({ k:'edge', u:-1, ang:-PI / 2 - PI * k / NE, f:k / NE });
+  const R = ring.length, pos = [], uv = [], L = nose - tail;
+  for (let j = 0; j <= segL; j++) {
+    const v = j / segL, z = tail + L * (0.5 - 0.5 * Math.cos(PI * v)) * 0.25 + L * v * 0.75, w = hw(z) - T * 0.4;
+    for (const p of ring) {
+      let x, y;
+      if (p.k === 'top') { x = p.u * w; y = T / 2; } else if (p.k === 'bot') { x = p.u * w; y = -T / 2; }
+      else { x = p.u * w + Math.cos(p.ang) * T * 0.52; y = Math.sin(p.ang) * T / 2; }
+      y += deckLift(x, z); pos.push(x, y, z);
+      uv.push(p.k === 'edge' ? p.f : (p.u + 1) / 2, (z - tail) / L);
+    }
+  }
+  const gTop = [], gBot = [], gEdge = [];
+  for (let j = 0; j < segL; j++) for (let i = 0; i < R; i++) {
+    const a = j * R + i, b = j * R + (i + 1) % R, c = (j + 1) * R + i, d = (j + 1) * R + (i + 1) % R;
+    const k1 = ring[i].k, k2 = ring[(i + 1) % R].k, list = k1 === 'top' && k2 === 'top' ? gTop : k1 === 'bot' && k2 === 'bot' ? gBot : gEdge;
+    list.push(a, c, b, b, c, d);
+  }
+  for (const j of [0, segL]) {
+    const ci = pos.length / 3; let cy = 0;
+    for (let i = 0; i < R; i++) cy += pos[(j * R + i) * 3 + 1]; cy /= R;
+    pos.push(0, cy, j ? nose + 0.001 : tail - 0.001); uv.push(0.5, j ? 1 : 0);
+    for (let i = 0; i < R; i++) { const a = j * R + i, b = j * R + (i + 1) % R; j ? gEdge.push(a, b, ci) : gEdge.push(b, a, ci); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex([...gTop, ...gBot, ...gEdge]);
+  g.addGroup(0, gTop.length, 0); g.addGroup(gTop.length, gBot.length, 1); g.addGroup(gTop.length + gBot.length, gEdge.length, 2);
+  g.computeVertexNormals();
+  return g;
+}
+// deck shader: bends between the trucks (flex) and folds in two at the middle (broken deck)
+function deckMaterial(base, U) {
+  const m = base.clone();
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uFlex = U.uFlex; sh.uniforms.uFold = U.uFold;
+    sh.vertexShader = 'uniform float uFlex;\nuniform float uFold;\n' + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        if (uFold > 0.0) { float fa = position.z > 0.0 ? -uFold : uFold; float fc = cos(fa), fs = sin(fa); objectNormal = vec3(objectNormal.x, objectNormal.y * fc - objectNormal.z * fs, objectNormal.y * fs + objectNormal.z * fc); }`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float zz = transformed.z, az = abs(zz), sp = ${DECK.plateZ.toFixed(3)};
+          transformed.y -= uFlex * (az < sp ? 1.0 - zz * zz / (sp * sp) : -(az - sp) * 2.0 / sp * 0.35);
+          if (uFold > 0.0) { float fa = zz > 0.0 ? -uFold : uFold; float fc = cos(fa), fs = sin(fa), py = transformed.y - 0.0056;
+            transformed.y = py * fc - zz * fs + 0.0056; transformed.z = py * fs + zz * fc; } }`);
+  };
+  m.customProgramCacheKey = () => 'deck-' + base.type;
+  return m;
+}
+function buildSkate() {
+  const root = new THREE.Group(), trick = new THREE.Group(), wheels = [], hangers = [];
+  trick.position.y = 0.07; root.add(trick);
+  const body = new THREE.Group(); body.position.y = -0.07; trick.add(body);
+  // lean group pivots near hanger height: the deck rolls into a turn, the hangers counter-steer under it
+  const LY = 0.05, Y0 = 0.093;
+  const leanG = new THREE.Group(); leanG.position.y = LY; body.add(leanG);
+  M.art.map ||= deckArt(MODES.skate.c);
+  const U = { uFlex: { value: 0 }, uFold: { value: 0 } };
+  const deck = mesh(deckGeometry(), [M.grip, M.art, M.ply].map(m => deckMaterial(m, U)), 0, 0.0875 - LY, 0); leanG.add(deck);
+  const halves = [-1, 1].map(() => { const g = new THREE.Group(); g.position.y = Y0 - LY; leanG.add(g); return g; }); // rear, front (fold pivots)
+  [-1, 1].forEach((sg, i) => {
+    const z = sg * DECK.plateZ, G = halves[i], at = (o, y) => { o.position.y = y - Y0; o.position.z += z; G.add(o); return o; };
+    at(rbox(0.06, 0.007, 0.078, 0.003, M.alu), 0.0745); at(rbox(0.052, 0.006, 0.082, 0.002, M.blackAno), 0.079);
+    const base = new THREE.Shape(); base.moveTo(-0.022, 0); base.lineTo(0.022, 0); base.lineTo(0.016, 0.02); base.lineTo(-0.016, 0.02); base.closePath();
+    const bg = new THREE.ExtrudeGeometry(base, { depth: 0.05, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 }); bg.translate(0, 0, -0.025);
+    at(mesh(bg, M.alu), 0.051);
+    const kp = at(mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.05, 10), M.chrome), 0.055); kp.position.z += sg * 0.012; kp.rotation.x = sg * 0.5;
+    for (const y of [0.046, 0.064]) { const b = at(mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.009, 18), M.bush), y); b.position.z += sg * 0.012; }
+    for (const dx of [-0.019, 0.019]) for (const dz of [-0.027, 0.027]) {
+      const bolt = mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.002, 10), M.chrome, dx, 0, dz); at(bolt, 0.0875 + DECK.T / 2 + deckLift(dx, z + dz) + 0.0006);
+    }
+    // hanger + axle + wheels turn as one about the kingpin
+    const hg = new THREE.Group(); hg.position.set(0, 0.05 - Y0, z + 0.006 * sg); G.add(hg); hangers.push(hg);
+    const hs = new THREE.Shape(); hs.moveTo(-0.078, 0.022); hs.lineTo(0.078, 0.022); hs.quadraticCurveTo(0.082, 0.034, 0.07, 0.036); hs.lineTo(0.02, 0.046); hs.quadraticCurveTo(0, 0.052, -0.02, 0.046); hs.lineTo(-0.07, 0.036); hs.quadraticCurveTo(-0.082, 0.034, -0.078, 0.022);
+    const hgeo = new THREE.ExtrudeGeometry(hs, { depth: 0.018, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 3 }); hgeo.translate(0, -0.05, -0.009);
+    hg.add(mesh(hgeo, M.alu));
+    hg.add(cylX(0.0042, 0.214, M.chrome, 0, 0.028 - 0.05, 0, 10));
+    for (const x of [-0.106, 0.106]) hg.add(cylX(0.0055, 0.006, M.chrome, x, 0.028 - 0.05, 0, 6));
+    for (const x of [-0.088, 0.088]) { const w = wheel(0.027, 0.032, M.ure, M.alu, 0.012); w.position.set(x, 0.028 - 0.05, 0); hg.add(w); wheels.push(w); }
+  });
+  return { root, trick, wheels, pose(c, g, x = {}) {
+    trick.rotation.set((c.pitch || 0) - 0.32 * g - (x.pp || 0), c.yaw || 0, (c.roll || 0) + 0.06 * g, 'YXZ');
+    trick.position.y = 0.07 + (x.pl || 0);
+    const ln = x.lean || 0, fold = x.fold || 0;
+    leanG.rotation.z = ln * 0.13;
+    hangers[0].rotation.set(0, ln * 0.2, -ln * 0.13); hangers[1].rotation.set(0, -ln * 0.2, -ln * 0.13);
+    halves[0].rotation.x = fold; halves[1].rotation.x = -fold;
+    U.uFlex.value = x.flex || 0; U.uFold.value = fold;
+  } };
+}
+
+/* ---------------- inline skates ---------------- */
+function buildOneSkate(withBrake) {
+  const sk = new THREE.Group(), wheels = [];
+  // hard shell: side profile extruded, then sculpted (toe and top taper) so it reads as a moulded boot
+  const sculpt = (g, wide, zA, zB, yA, yB, toePinch, topPinch) => {
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const tz = clamp((p.getZ(i) - zA) / (zB - zA), 0, 1), ty = clamp((p.getY(i) - yA) / (yB - yA), 0, 1);
+      const k = (1 - toePinch * Math.pow(tz, 2.2)) * (1 - topPinch * ty * ty) * (0.9 + 0.1 * Math.sin(Math.PI * tz));
+      p.setX(i, p.getX(i) * k * wide);
+    }
+    g.computeVertexNormals(); return g;
+  };
+  const s = new THREE.Shape();
+  s.moveTo(-0.12, 0.11); s.lineTo(0.1, 0.11); s.quadraticCurveTo(0.175, 0.11, 0.17, 0.145); s.quadraticCurveTo(0.165, 0.178, 0.1, 0.19);
+  s.quadraticCurveTo(0.05, 0.2, 0.03, 0.235); s.lineTo(-0.1, 0.25); s.quadraticCurveTo(-0.158, 0.245, -0.156, 0.17); s.quadraticCurveTo(-0.154, 0.11, -0.12, 0.11);
+  const sg = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.018, bevelSegments: 6, curveSegments: 28 });
+  sg.rotateY(-Math.PI / 2); sg.translate(0.035, 0, 0);
+  sk.add(mesh(sculpt(sg, 1, -0.16, 0.18, 0.11, 0.26, 0.42, 0.25), M.shell));
+  // cuff: wraps the ankle, open at the front
+  const c = new THREE.Shape();
+  c.moveTo(-0.135, 0.2); c.quadraticCurveTo(-0.03, 0.19, 0.02, 0.22); c.quadraticCurveTo(0.05, 0.3, 0.04, 0.37); c.quadraticCurveTo(-0.03, 0.39, -0.1, 0.395); c.quadraticCurveTo(-0.15, 0.33, -0.135, 0.2);
+  const cg = new THREE.ExtrudeGeometry(c, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.012, bevelSegments: 6, curveSegments: 24 });
+  cg.rotateY(-Math.PI / 2); cg.translate(0.035, 0, 0);
+  sk.add(mesh(sculpt(cg, 1.04, -0.15, 0.05, 0.2, 0.4, 0.15, 0.1), M.paint));
+  // liner collar + tongue
+  const col = mesh(new THREE.TorusGeometry(0.045, 0.016, 10, 28), M.fabric, 0, 0.392, -0.035); col.rotation.x = Math.PI / 2 - 0.1; col.scale.set(1, 1.35, 1); sk.add(col);
+  const tongue = rbox(0.06, 0.16, 0.026, 0.012, M.fabric, 0, 0.3, 0.035); tongue.rotation.x = -0.3; sk.add(tongue);
+  // straps + buckles
+  for (const [y, z, rx, w] of [[0.205, 0.075, 0.95, 0.105], [0.345, -0.02, -0.1, 0.115]]) {
+    const st = rbox(w, 0.024, 0.045, 0.008, M.blackAno, 0, y, z); st.rotation.x = rx; sk.add(st);
+    const bk = rbox(0.022, 0.018, 0.026, 0.004, M.chrome, w / 2, y, z); bk.rotation.x = rx; sk.add(bk);
+  }
+  for (const x of [-0.06, 0.06]) sk.add(cylX(0.012, 0.006, M.chrome, x, 0.255, -0.05, 18));
+  // sole
+  sk.add(rbox(0.1, 0.018, 0.29, 0.007, M.rubber, 0, 0.104, 0.005));
+  // aluminium frame with lightening holes
+  const fp = new THREE.Shape(); fp.moveTo(-0.155, 0.028); fp.lineTo(0.155, 0.028); fp.lineTo(0.135, 0.098); fp.lineTo(-0.135, 0.098); fp.closePath();
+  for (const z of [-0.0775, 0, 0.0775]) { const h = new THREE.Path(); h.absellipse(z, 0.072, 0.02, 0.012, 0, TAU, false); fp.holes.push(h); }
+  for (const x of [-0.019, 0.019]) {
+    const g = new THREE.ExtrudeGeometry(fp, { depth: 0.006, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2 });
+    g.rotateY(-Math.PI / 2); g.translate(x + 0.003, 0, 0); sk.add(mesh(g, M.alu));
+  }
+  sk.add(rbox(0.044, 0.008, 0.27, 0.003, M.alu, 0, 0.099, 0));
+  for (const z of [-0.1125, -0.0375, 0.0375, 0.1125]) {
+    const w = wheel(0.04, 0.024, M.ureHi, M.paint, 0.017); w.position.set(0, 0.04, z); sk.add(w); wheels.push(w);
+    sk.add(cylX(0.006, 0.05, M.chrome, 0, 0.04, z, 10));
+  }
+  if (withBrake) { const br = rbox(0.04, 0.05, 0.06, 0.01, M.rubber, 0, 0.055, -0.18); br.rotation.x = 0.4; sk.add(br); sk.add(rbox(0.046, 0.012, 0.07, 0.004, M.alu, 0, 0.085, -0.16)); }
+  return { sk, wheels };
+}
+function buildInline() {
+  const root = new THREE.Group(), trick = new THREE.Group(), wheels = [];
+  trick.position.y = 0.22; root.add(trick);
+  const pair = new THREE.Group(); pair.position.y = -0.22; trick.add(pair);
+  const L = buildOneSkate(false), R = buildOneSkate(true);
+  L.sk.position.set(-0.11, 0, 0.05); R.sk.position.set(0.11, 0, -0.05);
+  pair.add(L.sk, R.sk); wheels.push(...L.wheels, ...R.wheels);
+  return { root, trick, wheels, pose(c, g, x = {}) {
+    trick.rotation.set((c.pitch || 0) - 0.2 * g - (x.pp || 0), c.yaw || 0, c.roll || 0, 'YXZ'); trick.position.y = 0.22 + (x.pl || 0);
+    L.sk.rotation.z = 0.3 * g; R.sk.rotation.z = -0.3 * g; L.sk.position.y = R.sk.position.y = 0.04 * g;
+  } };
+}
+
+/* ---------------- scooter ---------------- */
+function scooterWheel() {
+  const w = wheel(0.055, 0.024, M.ure, null, 0.03);
+  w.add(lathe([[0.012, -0.012], [0.03, -0.012], [0.03, 0.012], [0.012, 0.012]], M.alu, 24));
+  for (let i = 0; i < 6; i++) { const sp = rbox(0.016, 0.022, 0.005, 0.002, M.alu, 0, 0, 0); sp.rotation.x = i / 6 * TAU; sp.translateY(0.021); w.add(sp); }
+  w.add(cylX(0.011, 0.03, M.blackAno, 0, 0, 0, 16));
+  return w;
+}
+function buildScooter() {
+  const root = new THREE.Group(), trick = new THREE.Group(), wheels = [];
+  trick.position.y = 0.35; root.add(trick);
+  const base = new THREE.Group(); base.position.y = -0.35; trick.add(base);
+  const SZ = 0.3;
+  // front: fork + wheel + bars (bars spin separately)
+  const front = new THREE.Group(); front.position.z = SZ; base.add(front);
+  const bars = new THREE.Group(); front.add(bars);
+  bars.add(tube([0, 0.29, -0.012], [0, 0.86, -0.04], 0.016, M.chrome));
+  bars.add(tube([-0.28, 0.865, -0.04], [0.28, 0.865, -0.04], 0.015, M.chrome));
+  const gus = new THREE.Shape(); gus.moveTo(0, 0); gus.lineTo(0.09, 0); gus.lineTo(0, -0.09); gus.closePath();
+  for (const sx of [-1, 1]) { const gg = new THREE.ExtrudeGeometry(gus, { depth: 0.008, bevelEnabled: false }); const m = mesh(gg, M.chrome, 0, 0.86, -0.044); m.scale.x = sx; bars.add(m); }
+  for (const sx of [-1, 1]) {
+    bars.add(cylX(0.021, 0.11, M.rubber, 0.228 * sx, 0.865, -0.04, 18));
+    bars.add(cylX(0.027, 0.008, M.rubber, 0.17 * sx, 0.865, -0.04, 18));
+    bars.add(cylX(0.016, 0.012, M.paint, 0.287 * sx, 0.865, -0.04, 14));
+  }
+  for (const y of [0.31, 0.345]) bars.add(mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.026, 20), M.paint, 0, y, -0.013));
+  bars.add(mesh(new THREE.CylinderGeometry(0.03, 0.026, 0.012, 20), M.blackAno, 0, 0.29, -0.012));
+  for (const sx of [-1, 1]) { const pl = rbox(0.008, 0.2, 0.05, 0.004, M.paint, 0.022 * sx, 0.155, 0.01); pl.rotation.x = 0.05; front.add(pl); }
+  const fw = scooterWheel(); fw.position.set(0, 0.055, 0.02); front.add(fw); wheels.push(fw);
+  // whip group: deck, neck, headtube, rear wheel — spins around the steering axis
+  const whip = new THREE.Group(); whip.position.z = SZ; base.add(whip);
+  const dk = new THREE.Group(); dk.position.z = -SZ; whip.add(dk);
+  dk.add(rbox(0.125, 0.034, 0.5, 0.012, M.paint, 0, 0.078, -0.04));
+  dk.add(rbox(0.116, 0.003, 0.47, 0.0015, M.grip, 0, 0.0965, -0.04));
+  dk.add(curveTube([[0, 0.08, 0.19], [0, 0.11, 0.24], [0, 0.19, 0.285], [0, 0.225, SZ - 0.012]], 0.026, M.paint, 24));
+  dk.add(mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.11, 22), M.paint, 0, 0.225, SZ - 0.012));
+  for (const sx of [-1, 1]) dk.add(rbox(0.008, 0.05, 0.1, 0.004, M.paint, 0.03 * sx, 0.068, -0.31));
+  const rw = scooterWheel(); rw.position.set(0, 0.055, -0.33); dk.add(rw); wheels.push(rw);
+  const fender = mesh(new THREE.TorusGeometry(0.068, 0.007, 8, 24, Math.PI * 0.55), M.chrome, 0, 0.055, -0.33); fender.rotation.y = Math.PI / 2; fender.rotation.z = Math.PI * 0.3; dk.add(fender);
+  return { root, trick, wheels, pose(c, g, x = {}) {
+    trick.rotation.set((c.pitch || 0) - 0.15 * g - (x.pp || 0), c.yaw || 0, (c.roll || 0) + 0.35 * g, 'YXZ'); trick.position.y = 0.35 + (x.pl || 0);
+    bars.rotation.y = c.bars || 0; whip.rotation.y = c.whip || 0; front.rotation.y = -(x.lean || 0) * 0.28;
+  } };
+}
+
+/* ---------------- BMX ---------------- */
+const spokeGeo = new THREE.CylinderGeometry(0.0017, 0.0017, 1, 5);
+function bmxWheel(R) {
+  const w = new THREE.Group(), TR = 0.037; // 2.4" fat freestyle tyre
+  const tire = mesh(new THREE.TorusGeometry(R - TR, TR, 20, 80), M.rubber); tire.rotation.y = Math.PI / 2; tire.scale.set(1, 1, 1.08); w.add(tire);
+  const kn = new THREE.InstancedMesh(new RoundedBoxGeometry(0.03, 0.01, 0.016, 1, 0.004), M.rubber, 128), m4 = new THREE.Matrix4();
+  for (let i = 0; i < 128; i++) {
+    const a = (i >> 1) / 64 * TAU + (i % 2 ? 0.05 : 0), side = i % 2 ? 0.022 : -0.022, rr = R - 0.004;
+    m4.compose(V3(side, Math.sin(a) * rr, Math.cos(a) * rr), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2 - a, 0, 0)), V3(1, 1, 1)); kn.setMatrixAt(i, m4);
+  }
+  kn.castShadow = true; w.add(kn);
+  const rimR = R - TR * 2 + 0.006;
+  const rim = mesh(new THREE.TorusGeometry(rimR, 0.012, 10, 64), M.blackAno); rim.rotation.y = Math.PI / 2; rim.scale.z = 2.2; w.add(rim);
+  const hub = lathe([[0.012, -0.055], [0.03, -0.046], [0.03, -0.038], [0.017, -0.032], [0.017, 0.032], [0.03, 0.038], [0.03, 0.046], [0.012, 0.055]], M.alu, 24); w.add(hub);
+  const sp = new THREE.InstancedMesh(spokeGeo, M.chrome, 36);
+  for (let i = 0; i < 36; i++) {
+    const side = i % 2 ? 0.042 : -0.042, a = i / 36 * TAU, a2 = a + (i % 4 < 2 ? 0.32 : -0.32);
+    const A = V3(side, Math.sin(a) * 0.027, Math.cos(a) * 0.027), Bv = V3(0, Math.sin(a2) * (rimR - 0.01), Math.cos(a2) * (rimR - 0.01));
+    m4.compose(A.clone().add(Bv).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), Bv.clone().sub(A).normalize()), V3(1, A.distanceTo(Bv), 1)); sp.setMatrixAt(i, m4);
+  }
+  w.add(sp);
+  // 4.5" pegs both sides, knurled rings
+  for (const sx of [-1, 1]) {
+    w.add(cylX(0.02, 0.115, M.alu, sx * 0.118, 0, 0, 20));
+    for (let k = 0; k < 5; k++) w.add(cylX(0.0212, 0.006, M.chrome, sx * (0.075 + k * 0.022), 0, 0, 20));
+    w.add(cylX(0.012, 0.012, M.chrome, sx * 0.058, 0, 0, 6));
+  }
+  return w;
+}
+function gear(teeth, r, depth, mat, holes = 5) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < teeth * 2; i++) { const a = i / (teeth * 2) * TAU, rr = i % 2 ? r : r * 0.9; i ? s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  for (let k = 0; k < holes; k++) { const a = k / holes * TAU, h = new THREE.Path(); h.absellipse(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.18, r * 0.12, 0, TAU, false, a); s.holes.push(h); }
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 6 }); g.rotateY(Math.PI / 2); return mesh(g, mat);
+}
+function buildBMX() {
+  // 20" freestyle BMX: short low frame, slammed seat, tall V-shaped 2-piece bars with crossbar, flat grips
+  const root = new THREE.Group(), trick = new THREE.Group(), wheels = [];
+  trick.position.y = 0.45; root.add(trick);
+  const base = new THREE.Group(); base.position.y = -0.45; trick.add(base);
+  const R = 0.255, rearZ = -0.36, frontZ = 0.6, headZ = 0.45;
+  const HT = [0, 0.655, 0.435], HB = [0, 0.53, 0.47], BB = [0, 0.29, 0], ST = [0, 0.6, -0.13];
+  // ----- front: fork, wheel, stem + bars (steering axis at headZ) -----
+  const front = new THREE.Group(); front.position.z = headZ; base.add(front);
+  const L = p => [p[0], p[1], p[2] - headZ];
+  for (const sx of [-1, 1]) {
+    front.add(tube(L([0.048 * sx, 0.515, 0.485]), L([0.055 * sx, R, frontZ]), 0.015, M.paint, 16));
+    front.add(rbox(0.008, 0.04, 0.04, 0.004, M.paint, 0.057 * sx, R, frontZ - headZ));
+  }
+  front.add(rbox(0.13, 0.03, 0.055, 0.012, M.paint, 0, 0.52, 0.48 - headZ));
+  front.add(tube(L([0, 0.52, 0.475]), L([0, 0.71, 0.425]), 0.0165, M.chrome));
+  const fw = bmxWheel(R); fw.position.set(0, R, frontZ - headZ); front.add(fw); wheels.push(fw);
+  const bars = new THREE.Group(); front.add(bars);
+  // front-load stem
+  bars.add(rbox(0.06, 0.05, 0.08, 0.012, M.blackAno, 0, 0.705, 0.445 - headZ));
+  bars.add(rbox(0.07, 0.048, 0.022, 0.008, M.blackAno, 0, 0.72, 0.485 - headZ));
+  for (const sx of [-1, 1]) for (const dy of [-0.013, 0.013]) bars.add(mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.012, 8), M.chrome, 0.022 * sx, 0.72 + dy, 0.498 - headZ));
+  // V bars: flat centre in the clamp, uprights flaring out, horizontal grips at the top
+  const bz = 0.485 - headZ;
+  bars.add(curveTube([[-0.29, 0.915, bz - 0.04], [-0.255, 0.885, bz - 0.03], [-0.13, 0.76, bz - 0.008], [-0.075, 0.722, bz], [0.075, 0.722, bz], [0.13, 0.76, bz - 0.008], [0.255, 0.885, bz - 0.03], [0.29, 0.915, bz - 0.04]], 0.0145, M.chrome, 80));
+  for (const sx of [-1, 1]) bars.add(tube([0.285 * sx, 0.913, bz - 0.04], [0.375 * sx, 0.918, bz - 0.05], 0.0145, M.chrome, 14));
+  const cbY = 0.84, cbX = 0.075 + (cbY - 0.722) / (0.885 - 0.722) * (0.255 - 0.075) - 0.02;
+  bars.add(tube([-cbX, cbY, bz - 0.02], [cbX, cbY, bz - 0.02], 0.011, M.chrome, 12));
+  for (const sx of [-1, 1]) {
+    bars.add(tube([0.27 * sx, 0.914, bz - 0.04], [0.385 * sx, 0.919, bz - 0.051], 0.0185, M.rubber, 18));
+    bars.add(tube([0.262 * sx, 0.9135, bz - 0.039], [0.27 * sx, 0.914, bz - 0.04], 0.025, M.rubber, 18));
+    bars.add(tube([0.385 * sx, 0.919, bz - 0.051], [0.392 * sx, 0.919, bz - 0.052], 0.017, M.paint, 12));
+  }
+  // ----- rear: frame, seat, drivetrain, rear wheel (pivots at the head tube for tailwhips) -----
+  const whip = new THREE.Group(); whip.position.z = headZ; base.add(whip);
+  const rear = new THREE.Group(); rear.position.z = -headZ; whip.add(rear);
+  rear.add(tube(HT, HB, 0.03, M.paint, 22));
+  rear.add(mesh(new THREE.CylinderGeometry(0.033, 0.033, 0.014, 22), M.chrome, HT[0], HT[1] + 0.005, HT[2] - 0.003));
+  rear.add(tube(ST, [0, 0.632, 0.425], 0.021, M.paint, 18));         // top tube
+  rear.add(tube(HB, BB, 0.024, M.paint, 18));                         // down tube
+  rear.add(tube(BB, [0, 0.635, -0.142], 0.02, M.paint, 18));          // seat tube
+  const gus = new THREE.Shape(); gus.moveTo(0, 0); gus.lineTo(0.09, 0); gus.lineTo(0, -0.07); gus.closePath();
+  const gm = mesh(new THREE.ExtrudeGeometry(gus, { depth: 0.006, bevelEnabled: false }), M.paint); gm.rotation.y = -Math.PI / 2; gm.position.set(0.003, 0.625, 0.335); rear.add(gm);
+  for (const sx of [-1, 1]) {
+    rear.add(tube([0.024 * sx, BB[1], BB[2] - 0.01], [0.06 * sx, R, rearZ], 0.012, M.paint, 12));
+    rear.add(tube([0.016 * sx, 0.585, -0.125], [0.06 * sx, R + 0.01, rearZ], 0.0105, M.paint, 12));
+    rear.add(rbox(0.007, 0.045, 0.06, 0.004, M.paint, 0.063 * sx, R, rearZ + 0.012));
+  }
+  { const bbs = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.075, 20), M.paint, BB[0], BB[1], BB[2]); bbs.rotation.z = Math.PI / 2; rear.add(bbs); }
+  // slammed pivotal seat
+  rear.add(tube([0, 0.63, -0.14], [0, 0.665, -0.15], 0.0135, M.chrome));
+  const seat = rbox(0.1, 0.042, 0.225, 0.018, M.rubber, 0, 0.69, -0.17); seat.rotation.x = -0.22; rear.add(seat);
+  const seatTop = rbox(0.09, 0.012, 0.2, 0.006, M.fabric, 0, 0.712, -0.165); seatTop.rotation.x = -0.22; rear.add(seatTop);
+  // drivetrain
+  const spr = gear(25, 0.07, 0.006, M.blackAno, 3); spr.position.set(0.05, BB[1], BB[2]); rear.add(spr);
+  const drv = gear(9, 0.028, 0.006, M.chrome, 0); drv.position.set(0.05, R, rearZ); rear.add(drv);
+  rear.add(tube([0.053, BB[1] + 0.068, BB[2]], [0.053, R + 0.027, rearZ], 0.004, M.blackAno, 6), tube([0.053, BB[1] - 0.068, BB[2]], [0.053, R - 0.027, rearZ], 0.004, M.blackAno, 6));
+  for (const sx of [-1, 1]) {
+    const crank = new THREE.Group(); crank.position.set(0.078 * sx, BB[1], BB[2]); crank.rotation.x = sx > 0 ? 0.45 : 0.45 + Math.PI;
+    crank.add(rbox(0.017, 0.03, 0.175, 0.008, M.blackAno, 0, 0, 0.087));
+    crank.add(cylX(0.008, 0.05, M.chrome, 0.025 * sx, 0, 0.165, 10));
+    const pedal = rbox(0.1, 0.02, 0.1, 0.007, M.blackAno, 0.07 * sx, 0, 0.165); pedal.rotation.x = -crank.rotation.x; crank.add(pedal);
+    rear.add(crank);
+  }
+  const rw = bmxWheel(R); rw.position.set(0, R, rearZ); rear.add(rw); wheels.push(rw);
+  return { root, trick, wheels, pose(c, g, x = {}) {
+    trick.rotation.set((c.pitch || 0) - (x.pp || 0), c.yaw || 0, (c.roll || 0) + 0.6 * g, 'YXZ'); trick.position.y = 0.45 + (x.pl || 0);
+    bars.rotation.y = c.bars || 0; whip.rotation.y = c.whip || 0; front.rotation.y = -(x.lean || 0) * 0.3;
+  } };
+}
+const builders = { skate: buildSkate, inline: buildInline, scooter: buildScooter, bmx: buildBMX };
+const vehicle = new THREE.Group(); scene.add(vehicle);
+const tiltG = new THREE.Group(); vehicle.add(tiltG);
+let model = null;
+const blob = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(0,0,0,.4)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false }));
+blob.rotation.x = -Math.PI / 2; scene.add(blob);
+
+/* ---------------- dust (landing) ---------------- */
+const dotTex = radialTex([[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,.6)'], [1, 'rgba(255,255,255,0)']]);
+const PN = 120, pPos = new Float32Array(PN * 3), pVel = new Float32Array(PN * 3), pLife = new Float32Array(PN);
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({ map: dotTex, color: 0xffffff, size: 0.12, transparent: true, opacity: 0.55, depthWrite: false });
+const points = new THREE.Points(pGeo, pMat); points.frustumCulled = false; scene.add(points);
+let pIdx = 0;
+function emit(x, y, z, n, spread, up, color) {
+  if (color) pMat.color.set(color);
+  for (let i = 0; i < n; i++) { const k = pIdx++ % PN; pPos[k * 3] = x; pPos[k * 3 + 1] = y; pPos[k * 3 + 2] = z; pVel[k * 3] = (Math.random() - 0.5) * spread; pVel[k * 3 + 1] = Math.random() * up; pVel[k * 3 + 2] = (Math.random() - 0.5) * spread; pLife[k] = 0.4 + Math.random() * 0.4; }
+}
+function stepDust(dt) {
+  for (let k = 0; k < PN; k++) {
+    if (pLife[k] <= 0) { pPos[k * 3 + 1] = -99; continue; }
+    pLife[k] -= dt; pVel[k * 3 + 1] -= 6 * dt; pVel[k * 3] *= 0.97; pVel[k * 3 + 2] *= 0.97;
+    pPos[k * 3] += pVel[k * 3] * dt; pPos[k * 3 + 1] += pVel[k * 3 + 1] * dt; pPos[k * 3 + 2] += pVel[k * 3 + 2] * dt;
+  }
+  pGeo.attributes.position.needsUpdate = true;
+}
+
+/* ---------------- grind sparks: velocity-stretched glowing streaks ---------------- */
+const SPN = 320;
+const S = { pos: new Float32Array(SPN * 3), vel: new Float32Array(SPN * 3), life: new Float32Array(SPN), max: new Float32Array(SPN).fill(1), i: 0 };
+const sGeo = new THREE.BufferGeometry();
+const sPos = new Float32Array(SPN * 12), sCol = new Float32Array(SPN * 16), sIdx = [];
+for (let i = 0; i < SPN; i++) { const b = i * 4; sIdx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3).setUsage(THREE.DynamicDrawUsage));
+sGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 4).setUsage(THREE.DynamicDrawUsage));
+sGeo.setIndex(sIdx);
+const sparks = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }));
+sparks.frustumCulled = false; scene.add(sparks);
+const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: radialTex([[0, 'rgba(255,250,220,1)'], [0.18, 'rgba(255,190,70,.9)'], [0.5, 'rgba(255,110,20,.28)'], [1, 'rgba(255,60,0,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false }));
+glow.visible = false; scene.add(glow);
+const sparkLight = new THREE.PointLight(0xff9a3a, 0, 2.6, 1.6); scene.add(sparkLight);
+function emitSpark(x, y, z, dx, dz, speed) {
+  const k = S.i++ % SPN, a = (Math.random() - 0.5) * 1.6, up = 1.2 + Math.random() * 3.4, side = (Math.random() - 0.5) * 3.2;
+  const back = -(0.25 + Math.random() * 0.5) * speed;
+  S.pos[k * 3] = x + (Math.random() - 0.5) * 0.03; S.pos[k * 3 + 1] = y; S.pos[k * 3 + 2] = z + (Math.random() - 0.5) * 0.03;
+  S.vel[k * 3] = dx * back + dz * side + a * 0.3; S.vel[k * 3 + 1] = up; S.vel[k * 3 + 2] = dz * back - dx * side + a * 0.3;
+  S.life[k] = S.max[k] = 0.22 + Math.random() * 0.5;
+}
+const _h = new THREE.Vector3(), _t = new THREE.Vector3(), _d = new THREE.Vector3(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
+function stepSparks(dt) {
+  const cam = camera.position;
+  for (let k = 0; k < SPN; k++) {
+    const o = k * 12, oc = k * 16;
+    if (S.life[k] <= 0) { for (let j = 0; j < 12; j++) sPos[o + j] = 0; for (let j = 0; j < 16; j++) sCol[oc + j] = 0; continue; }
+    S.life[k] -= dt;
+    const p = k * 3;
+    S.vel[p + 1] -= 9.8 * dt; const drag = 1 - 1.2 * dt; S.vel[p] *= drag; S.vel[p + 2] *= drag;
+    S.pos[p] += S.vel[p] * dt; S.pos[p + 1] += S.vel[p + 1] * dt; S.pos[p + 2] += S.vel[p + 2] * dt;
+    const gh = H(S.pos[p], S.pos[p + 2]);
+    if (S.pos[p + 1] < gh) { S.pos[p + 1] = gh; S.vel[p + 1] *= -0.38; S.vel[p] *= 0.6; S.vel[p + 2] *= 0.6; }
+    const lr = Math.max(0, S.life[k] / S.max[k]);
+    _h.set(S.pos[p], S.pos[p + 1], S.pos[p + 2]); _v.set(S.vel[p], S.vel[p + 1], S.vel[p + 2]);
+    const sp = _v.length(), len = clamp(sp * 0.055, 0.03, 0.42);
+    _t.copy(_v).multiplyScalar(-len / Math.max(sp, 0.001)).add(_h);
+    _d.subVectors(_h, _t); _s.subVectors(cam, _h).cross(_d).normalize().multiplyScalar(0.011 * (0.5 + 0.5 * lr));
+    sPos[o] = _h.x + _s.x; sPos[o + 1] = _h.y + _s.y; sPos[o + 2] = _h.z + _s.z;
+    sPos[o + 3] = _h.x - _s.x; sPos[o + 4] = _h.y - _s.y; sPos[o + 5] = _h.z - _s.z;
+    sPos[o + 6] = _t.x - _s.x * 0.3; sPos[o + 7] = _t.y - _s.y * 0.3; sPos[o + 8] = _t.z - _s.z * 0.3;
+    sPos[o + 9] = _t.x + _s.x * 0.3; sPos[o + 10] = _t.y + _s.y * 0.3; sPos[o + 11] = _t.z + _s.z * 0.3;
+    const hot = lr; // white-yellow head -> orange tail
+    const hr = 1, hg = 0.75 + 0.25 * hot, hb = 0.35 + 0.55 * hot * hot;
+    for (const [vi, r, g, b, a] of [[0, hr, hg, hb, lr], [1, hr, hg, hb, lr], [2, 1, 0.45, 0.04, 0], [3, 1, 0.45, 0.04, 0]]) { sCol[oc + vi * 4] = r * 1.6; sCol[oc + vi * 4 + 1] = g * 1.3; sCol[oc + vi * 4 + 2] = b; sCol[oc + vi * 4 + 3] = a; }
+  }
+  sGeo.attributes.position.needsUpdate = true; sGeo.attributes.color.needsUpdate = true;
+}
+
+/* ---------------- audio (synth, no files) ---------------- */
+const AU = {
+  ctx: null, vm: store.get('vmus', 60) / 100, vs: store.get('vsfx', 80) / 100,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+    const c = this.ctx;
+    this.sfx = c.createGain(); this.sfx.gain.value = this.vs; this.sfx.connect(c.destination);
+    this.mus = c.createGain(); this.mus.gain.value = this.vm * 0.5; this.mus.connect(c.destination);
+    const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    this.noise = b;
+    const loop = (type, f, q) => { const s = c.createBufferSource(); s.buffer = b; s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(fl).connect(g).connect(this.sfx); s.start(); return g; };
+    this.roll = loop('lowpass', 380, 0.7); this.grindG = loop('bandpass', 2600, 4);
+    this.step = 0; this.next = c.currentTime + 0.1; setInterval(() => this.sched(), 60);
+  },
+  burst(type, f, dur, vol, f2) {
+    const c = this.ctx; if (!c) return; const t = c.currentTime;
+    const s = c.createBufferSource(); s.buffer = this.noise; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(fl).connect(g).connect(this.sfx); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+  },
+  tone(f, dur, vol, type = 'sine', f2, when = 0, dest) {
+    const c = this.ctx; if (!c) return; const t = c.currentTime + when;
+    const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(dest || this.sfx); o.start(t); o.stop(t + dur + 0.05);
+  },
+  pop() { this.burst('highpass', 1800, 0.08, 0.5); this.tone(160, 0.12, 0.6, 'sine', 50); },
+  land(h) { this.tone(110, 0.2, 0.5 + h * 0.2, 'sine', 40); this.burst('lowpass', 900, 0.18, 0.4); },
+  whoosh() { this.burst('bandpass', 500, 0.35, 0.35, 2400); },
+  bail() { this.burst('lowpass', 500, 0.6, 0.8); this.tone(70, 0.5, 0.7, 'triangle', 35); },
+  chime() { [0, 4, 7, 12].forEach((n, i) => this.tone(523 * Math.pow(2, n / 12), 0.35, 0.25, 'triangle', 0, i * 0.08)); },
+  crack() { this.burst('highpass', 2600, 0.14, 1.0); this.tone(95, 0.3, 0.8, 'square', 38); this.burst('lowpass', 700, 0.4, 0.6); },
+  coin() { this.tone(988, 0.08, 0.25, 'square'); this.tone(1319, 0.25, 0.25, 'square', 0, 0.07); },
+  sched() {
+    const c = this.ctx; if (!c || this.vm <= 0) { if (c) this.next = c.currentTime + 0.1; return; }
+    const spb = 60 / 104 / 4, roots = { skate: 55, inline: 58.27, scooter: 61.74, bmx: 49 }, root = roots[mode];
+    const bass = [0, 0, 12, 0, 0, 10, 0, 7, 0, 0, 12, 0, 3, 0, 5, 7];
+    while (this.next < c.currentTime + 0.2) {
+      const s = this.step % 16, t = this.next - c.currentTime;
+      if (s % 4 === 0 || s === 10) this.tone(120, 0.18, 0.9, 'sine', 40, t, this.mus);
+      const hit = (f, type, v, d) => { const ss = c.createBufferSource(); ss.buffer = this.noise; const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; const g = c.createGain(); g.gain.setValueAtTime(v, this.next); g.gain.exponentialRampToValueAtTime(0.001, this.next + d); ss.connect(fl).connect(g).connect(this.mus); ss.start(this.next, Math.random()); ss.stop(this.next + d + 0.05); };
+      if (s === 4 || s === 12) hit(1900, 'bandpass', 0.45, 0.15);
+      if (s % 2 === 1) hit(7000, 'highpass', 0.12, 0.05);
+      if (s % 2 === 0) this.tone(root * Math.pow(2, bass[s] / 12), spb * 1.8, 0.35, 'sawtooth', 0, t, this.mus);
+      this.next += spb; this.step++;
+    }
+  },
+  setLoops(roll, grind) { if (!this.ctx) return; const t = this.ctx.currentTime; this.roll.gain.setTargetAtTime(roll, t, 0.05); this.grindG.gain.setTargetAtTime(grind, t, 0.03); }
+};
+
+/* ---------------- game state ---------------- */
+const P = {
+  x: 0, y: 0, z: 6, yaw: Math.PI, speed: 0, vx: 0, vy: 0, vz: 0, state: 'ground',
+  spin: 0, spinTarget: 0, spinVis: 0, trick: null, queued: null, done: [], grab: 0, grabT: 0, airT: 0, qpN: null, popName: '',
+  rail: null, rt: 0, rdir: 1, grindT: 0, bal: 0, grindName: '', bailT: 0, bailRot: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0),
+  popT: -1, popDir: 1, airStart: 0, sq: 0, sqV: 0, lean: 0, fold: 0, foldTarget: 0
+};
+let paused = true, started = false, score = 0, replay = null, replayQueued = null, lastReplay = -99;
+const combo = { list: [], pts: 0, timer: 0 };
+const input = { push: 0, steer: 0, twist: 0, grab: false, keys: {} };
+
+function setMode(m, fromTab) {
+  mode = m; store.set('mode', m);
+  const T = MODES[m];
+  document.documentElement.style.setProperty('--c', T.c);
+  document.documentElement.style.setProperty('--deep', T.deep);
+  document.querySelector('meta[name=theme-color]').content = T.c;
+  M.ground.color.set(T.ground); M.ramp.color.set(T.ramp); M.paint.color.set(T.c);
+  M.rampSide.color.set(T.ground).multiplyScalar(0.72); M.outer.color.set(T.ground).multiplyScalar(0.8); M.ledge.color.set(T.sky).lerp(new THREE.Color('#ffffff'), 0.4);
+  scene.background = new THREE.Color(T.sky); scene.fog.color.set(T.sky);
+  hemi.groundColor.set(T.ground);
+  if (model) { tiltG.remove(model.root); model.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!Object.values(M).includes(m)) m.dispose(); }); } }); }
+  model = builders[m](); tiltG.add(model.root);
+  $('#mname').textContent = T.name;
+  document.querySelectorAll('#tabs button,#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  score = 0; combo.list = []; combo.pts = 0; $('#tricks').textContent = ''; $('#pts').textContent = '';
+  respawn(); renderHud(); renderLetters(); renderPad(); renderHowto();
+  if (fromTab && started && !store.get('seen-' + m, false)) openGoals();
+}
+function respawn() {
+  Object.assign(P, { x: 0, z: 6, y: 0, yaw: Math.PI, speed: 0, vx: 0, vy: 0, vz: 0, state: 'ground', spin: 0, spinTarget: 0, spinVis: 0, trick: null, queued: null, grab: 0, rail: null, qpN: null });
+  $('#balance').style.display = 'none'; tiltG.rotation.set(0, 0, 0);
+}
+const tabsHtml = MODE_KEYS.map(k => `<button data-m="${k}">${MODES[k].tab}</button>`).join('');
+$('#tabs').innerHTML = tabsHtml; $('#modes').innerHTML = tabsHtml;
+document.querySelectorAll('#tabs button,#modes button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); AU.init(); setMode(b.dataset.m, b.closest('#tabs')); b.blur(); }));
+
+/* ---------------- HUD ---------------- */
+let shownScore = 0;
+function renderHud() { const pr = prog(mode); $('#gcount').textContent = pr.goals.reduce((a, b) => a + b, 0) + '/4'; }
+function renderLetters() { const pr = prog(mode); document.querySelectorAll('#letters span').forEach((s, i) => s.classList.toggle('on', !!pr.letters[i])); letterSprites.forEach((s, i) => s.visible = !pr.letters[i]); }
+let flashTO, toastTO, feedTO;
+function flash(text, cls) { const f = $('#flash'); f.textContent = text; f.className = ''; void f.offsetWidth; f.className = 'show ' + cls; clearTimeout(flashTO); flashTO = setTimeout(() => f.className = '', 900); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTO); toastTO = setTimeout(() => el.classList.remove('show'), 2200); }
+function showFeed(list, pts, mult) {
+  clearTimeout(feedTO);
+  $('#tricks').textContent = (list.length > 4 ? '… + ' : '') + list.slice(-4).join(' + ');
+  $('#pts').textContent = pts ? pts.toLocaleString('en') + (mult > 1 ? '  x' + mult : '') : '';
+}
+function clearFeedSoon(ms = 1400) { clearTimeout(feedTO); feedTO = setTimeout(() => { $('#tricks').textContent = ''; $('#pts').textContent = ''; }, ms); }
+let hintState = '';
+function setHint(s) {
+  if (s === hintState) return; hintState = s;
+  const Ht = TOUCH ? {
+    start: 'אגודל שמאל: <b>גררו למעלה</b> כדי לנסוע',
+    ground: '<b>זנב</b> = קפיצה · <b>זנב + הצלפה</b> לכל כיוון = טריק',
+    air: '<b>עיגול</b> = ספין · <b>שתי אצבעות</b> = טריקים כפולים · <b>להחזיק</b> = גראב',
+    grind: 'שמרו על <b>איזון</b> עם האגודל השמאלי · <b>זנב</b> = לקפוץ',
+    none: ''
+  } : {
+    start: '<b>W</b> / חץ למעלה כדי לנסוע',
+    ground: '<b>SPACE</b> קפיצה · <b>1–0</b> טריקים',
+    air: '<b>Q/E</b> ספין · <b>1–0</b> טריקים · <b>F</b> גראב',
+    grind: '<b>A/D</b> לאיזון · <b>SPACE</b> לקפוץ',
+    none: ''
+  };
+  $('#hint').innerHTML = Ht[s] || '';
+}
+function layoutHint() {
+  const el = $('#hint');
+  if (TOUCH) { const pr = $('#pad').getBoundingClientRect(); el.style.bottom = (innerHeight - pr.top + 10) + 'px'; el.style.left = '16px'; el.style.right = '16px'; }
+  else { el.style.bottom = '24px'; el.style.left = '300px'; el.style.right = '260px'; }
+}
+
+/* trick board pad (phone, right thumb) */
+function renderPad() {
+  const T = MODES[mode], bike = mode === 'bmx' || mode === 'scooter', [fl, fr] = T.T.flip.n;
+  const body = mode === 'skate'
+    ? `<rect x="14" y="4" width="72" height="207" rx="36" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/>
+       ${[52, 163].map(y => `<rect x="8" y="${y - 7}" width="9" height="15" rx="3" fill="#fff" opacity=".8"/><rect x="83" y="${y - 7}" width="9" height="15" rx="3" fill="#fff" opacity=".8"/>`).join('')}`
+    : mode === 'inline'
+    ? `<rect x="18" y="16" width="28" height="182" rx="14" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/><rect x="54" y="16" width="28" height="182" rx="14" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/>`
+    : `<rect x="26" y="40" width="48" height="150" rx="16" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/><rect x="40" y="2" width="20" height="44" rx="8" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2"/><rect x="40" y="186" width="20" height="26" rx="8" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2"/>${bike ? '<line x1="8" y1="20" x2="92" y2="20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' : ''}`;
+  $('#pad').innerHTML = `<svg viewBox="0 0 100 215" aria-hidden="true">${body}
+    <rect class="z" data-z="nose" x="0" y="0" width="100" height="70" rx="20"/>
+    <rect class="z" data-z="L" x="0" y="72" width="34" height="71" rx="14"/>
+    <rect class="z" data-z="mid" x="34" y="72" width="32" height="71" rx="12"/>
+    <rect class="z" data-z="R" x="66" y="72" width="34" height="71" rx="14"/>
+    <rect class="z" data-z="tail" x="0" y="145" width="100" height="70" rx="20"/>
+    <text x="50" y="40">${T.pop[1]}</text><text x="50" y="182">${T.pop[0]}</text><text class="s" x="50" y="200">↖ ↑ ↗ FLICK</text>
+    <text class="s" x="17" y="96">▲</text><text class="s" x="17" y="112">FLIP</text><text class="s" x="17" y="128">▼</text>
+    <text class="s" x="83" y="96">▲</text><text class="s" x="83" y="112">FLIP</text><text class="s" x="83" y="128">▼</text>
+    <text class="s" x="50" y="112">⟳</text></svg>`;
+  requestAnimationFrame(layoutHint);
+}
+function padZoneOn(z) { document.querySelectorAll('#pad .z').forEach(r => r.classList.toggle('on', r.dataset.z === z)); }
+
+/* ---------------- goals ---------------- */
+function openGoals() {
+  paused = true;
+  const pr = prog(mode), defs = goalDefs(mode);
+  $('#gtitle').textContent = 'היעדים · ' + MODES[mode].tab;
+  $('#glist').innerHTML = defs.map((g, i) => `
+    <div class="goal ${pr.goals[i] ? 'done' : ''}">
+      <div class="gest g-${g.g}">${g.g === 'key' ? '<span dir="ltr">' + g.k + '</span>' : g.g === 'circle' ? '<div class="dk"></div><div class="rot"><i></i></div>' : g.g === 'tap' ? '<i></i>' : '<div class="dk"></div><i></i>'}</div>
+      <div><h3>${g.t}</h3><small>${g.d}${i === 3 ? ' (' + pr.letters.filter(Boolean).length + '/5)' : ''}</small></div>
+      <div class="ck">${pr.goals[i] ? '✓' : ''}</div>
+    </div>`).join('');
+  $('#goals').classList.add('show');
+}
+function closeGoals() { $('#goals').classList.remove('show'); store.set('seen-' + mode, true); if (started) paused = false; }
+$('#goalsBtn').addEventListener('click', e => { e.stopPropagation(); openGoals(); });
+$('#gclose').addEventListener('click', closeGoals);
+function completeGoal(i) {
+  const pr = prog(mode); if (pr.goals[i]) return;
+  pr.goals[i] = 1; store.set('progress', progress); renderHud();
+  toast('✓ יעד הושלם: ' + goalDefs(mode)[i].t.replace(/<\/?bdi>/g, ''));
+  AU.chime(); buzz([30, 40, 30]); emit(P.x, P.y + 0.6, P.z, 30, 4, 5, '#ffd23f');
+  if (pr.goals.every(Boolean)) setTimeout(() => toast('כל היעדים ב-' + MODES[mode].tab + '! נסו ענף אחר'), 2400);
+}
+
+/* ---------------- settings ---------------- */
+function renderHowto() {
+  const T = MODES[mode], n = k => T.T[k].n, both = k => n(k)[0] === n(k)[1] ? B(n(k)[0]) : `${B(n(k)[0])} / ${B(n(k)[1])}`;
+  const tn = (k, sg = 1) => B(trickName(mode, k, sg)), pair = k => tn(k, -1) === tn(k, 1) ? tn(k) : `${tn(k, -1)} / ${tn(k, 1)}`;
+  const rows = TOUCH ? [
+    ['<b>אגודל שמאל</b>', 'נסיעה, בלימה, פנייה ואיזון על מעקה'],
+    ['הקשה על <b>הזנב</b> / <b>האף</b>', `${B(T.pop[0])} / ${B(T.pop[1])}`],
+    ['<b>זנב + הצלפה ↗ / ↖</b>', pair('flip')],
+    ['<b>זנב + הצלפה ↑</b>', tn('front')],
+    ['<b>זנב + הצלפה → / ←</b>', pair('shove') + ' · ארוכה: ' + pair('shove360')],
+    ['<b>זנב + הצלפה ↘ / ↙</b>', pair('tre')],
+    ['<b>זנב + הצלפה ↓</b>', tn('imposs')],
+    ['<b>שתי אצבעות</b>: אחת למטה, אחת למעלה', tn('scissor')],
+    ['<b>שתי אצבעות</b> נפתחות לצדדים', tn('split')],
+    ['<b>שתי אצבעות</b> זו לעבר זו (צביטה)', tn('pinch')],
+    ['הקשה על <b>צד</b> · + החלקה למטה · + למעלה', `${both('flip')} · ${both('varial')} · ${both('hard')}`],
+    ['<b>עיגול</b> באוויר', 'ספין 180 / 360. עם טריק: ' + B('BS 180 ' + n('flip')[0]) + (mode === 'skate' ? ' · 360 שאב + 180 = ' + B('BIGSPIN') : '')],
+    ['<b>להחזיק באמצע</b> באוויר', B(T.grab)]
+  ] : [
+    ['<b>W A S D</b> / חיצים', 'נסיעה ופנייה · על מעקה: איזון'],
+    ['<b>SPACE</b>', B(T.pop[0])],
+    [B('1 / 2'), both('flip')],
+    [B('3 · 7'), `${both('shove')} · ${both('shove360')}`],
+    [B('4'), both('tre')],
+    [B('5 · 6'), `${both('varial')} · ${both('hard')}`],
+    [B('8 · 9'), `${tn('front')} · ${tn('imposs')}`],
+    [B('0 · - · ='), `${tn('scissor')} · ${tn('split')} · ${tn('pinch')}`],
+    [B('Q / E') + ' באוויר', 'ספין 180 / 360 (עם טריק: ' + B('BS 180 ' + n('flip')[0]) + ')'],
+    ['<b>F</b> (להחזיק)', B(T.grab)],
+    ['כיוון', 'מחזיקים A או D בזמן מקש 3–7 כדי לבחור צד']
+  ];
+  $('#howto').innerHTML = rows.map(r => `<li>${r[0]}: ${r[1]}</li>`).join('');
+}
+const vm = $('#vmus'), vs = $('#vsfx');
+vm.value = Math.round(AU.vm * 100); vs.value = Math.round(AU.vs * 100);
+const syncVol = () => { $('#omus').textContent = vm.value + '%'; $('#osfx').textContent = vs.value + '%'; AU.vm = vm.value / 100; AU.vs = vs.value / 100; store.set('vmus', +vm.value); store.set('vsfx', +vs.value); if (AU.ctx) { AU.mus.gain.value = AU.vm * 0.5; AU.sfx.gain.value = AU.vs; } };
+$('#hdOn').checked = HD; $('#hdOn').addEventListener('change', e => { store.set('hd', e.target.checked); location.reload(); });
+$('#rOn').checked = store.get('replayOn', true); $('#rOn').addEventListener('change', e => store.set('replayOn', e.target.checked));
+vm.addEventListener('input', syncVol); vs.addEventListener('input', syncVol); syncVol();
+$('#gear').addEventListener('click', e => { e.stopPropagation(); AU.init(); paused = true; $('#settings').classList.add('show'); });
+$('#sclose').addEventListener('click', () => { $('#settings').classList.remove('show'); if (started) paused = false; });
+$('#respawn').addEventListener('click', () => { respawn(); $('#settings').classList.remove('show'); if (started) paused = false; });
+$('#reset').addEventListener('click', () => { progress = {}; store.set('progress', progress); MODE_KEYS.forEach(k => store.set('seen-' + k, false)); renderHud(); renderLetters(); toast('ההתקדמות אופסה'); });
+
+/* ---------------- phone input: left joystick + right trick board ---------------- */
+const touchEl = $('#touch'), joyEl = $('#joy'), knob = joyEl.querySelector('i');
+let joy = null;           // {id, cx, cy}
+let pt = null;            // trick-pad touch
+const JR = 56;
+function padRect() { return $('#pad').getBoundingClientRect(); }
+function padZone(x, y) {
+  const r = padRect(), lx = (x - r.left) / r.width, ly = (y - r.top) / r.height;
+  if (ly < 0.33) return 'nose'; if (ly > 0.67) return 'tail';
+  return lx < 0.34 ? 'L' : lx > 0.66 ? 'R' : 'mid';
+}
+function inPadArea(x, y) { const r = padRect(); return x > r.left - 30 && x < r.right + 20 && y > r.top - 30 && y < r.bottom + 20; }
+touchEl.addEventListener('pointerdown', e => {
+  e.preventDefault(); AU.init();
+  if (replay) { skipReplay(); return; }
+  if (paused) return;
+  try { touchEl.setPointerCapture(e.pointerId); } catch {}
+  if (inPadArea(e.clientX, e.clientY) || (e.clientX > innerWidth * 0.55 && e.clientY > innerHeight * 0.35)) {
+    if (pt) {
+      // second finger on the board: two-finger tricks (scissor / split / pinch)
+      if (!pt.two && !pt.circling && (!pt.decided || performance.now() - pt.t0 < 160)) {
+        pt.two = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, a0: { x: pt.x, y: pt.y } };
+        if (pt.decided && P.trick && P.trick.t < 0.15) { P.trick = null; P.queued = null; } // undo a one-finger read the second finger overrides
+        pt.decided = false; pt.pend = 0;
+      }
+      return;
+    }
+    const r = padRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const z = padZone(e.clientX, e.clientY);
+    pt = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), z, cx, cy, ang: Math.atan2(e.clientY - cy, e.clientX - cx), acc: 0, circling: false, decided: false, pend: 0, pendT: 0, x: e.clientX, y: e.clientY };
+    padZoneOn(z); showDot(e.clientX, e.clientY);
+    // tail / nose: the pop happens on touch, a swipe right after it shapes the trick
+    if (z === 'tail' || z === 'nose') { pop(z === 'nose'); pt.kind = 'pop'; }
+    // side: pop now (if rolling), the trick is chosen by tap / slide down / slide up
+    else if (z === 'L' || z === 'R') { if (P.state !== 'air') pop(false); pt.kind = 'side'; pt.s = z === 'L' ? -1 : 1; }
+    else pt.kind = 'mid';
+    return;
+  }
+  if (e.clientX < innerWidth * 0.6 && !joy) {
+    joy = { id: e.pointerId, cx: e.clientX, cy: e.clientY };
+    joyEl.style.left = (e.clientX - 68) + 'px'; joyEl.style.top = (e.clientY - 68) + 'px'; joyEl.style.bottom = 'auto';
+  }
+}, { passive: false });
+touchEl.addEventListener('pointermove', e => {
+  e.preventDefault();
+  if (joy && e.pointerId === joy.id) {
+    let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy; const d = Math.hypot(dx, dy);
+    if (d > JR) { dx *= JR / d; dy *= JR / d; }
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+    input.steer = dx / JR; input.push = -dy / JR;
+  }
+  if (pt && pt.two && (e.pointerId === pt.id || e.pointerId === pt.two.id)) {
+    const f = e.pointerId === pt.id ? pt : pt.two; f.x = e.clientX; f.y = e.clientY;
+    if (f === pt) showDot(e.clientX, e.clientY);
+    if (!pt.decided) readTwo();
+    return;
+  }
+  if (pt && e.pointerId === pt.id) {
+    pt.x = e.clientX; pt.y = e.clientY; showDot(e.clientX, e.clientY);
+    const a = Math.atan2(e.clientY - pt.cy, e.clientX - pt.cx); let d = a - pt.ang; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; pt.ang = a;
+    const dist = Math.hypot(e.clientX - pt.cx, e.clientY - pt.cy), moved = Math.hypot(e.clientX - pt.x0, e.clientY - pt.y0);
+    if (moved > 18 && dist > 14) pt.acc += d;
+    if (!pt.circling && Math.abs(pt.acc) > 1.3) { pt.circling = true; const sr = $('#spinRing'); sr.style.display = 'block'; sr.style.left = pt.cx + 'px'; sr.style.top = pt.cy + 'px'; }
+    if (pt.circling) { input.twist += d * 1.15; pt.decided = true; return; }
+    const dx = e.clientX - pt.x0, dy = e.clientY - pt.y0, el = performance.now() - pt.t0, w = padRect().width, sg = dx < 0 ? -1 : 1;
+    if (pt.decided) return;
+    if (pt.kind === 'side') {
+      if (dy > w * 0.28) { pt.decided = true; doTrick('varial', pt.s); }
+      else if (dy < -w * 0.28) { pt.decided = true; doTrick('hard', pt.s); }
+    } else if (pt.kind === 'pop' && el < 450) {
+      const fl = Math.hypot(dx, dy);
+      if (fl > w * 0.95 && flickDir(dx, dy)[0] === 'shove') { pt.decided = true; doTrick('shove360', -sg); }
+      else if (fl > w * 0.42) {
+        const [type, s] = flickDir(dx, dy);
+        if (type === 'shove') { if (!pt.pend) { pt.pend = s; pt.pendT = performance.now(); } } // a longer swipe may still become a 360 shove
+        else { pt.decided = true; doTrick(type, s); }
+      }
+    }
+  }
+}, { passive: false });
+// one-finger flick from the tail or nose, read like a compass (0° = up, 90° = right)
+//   ↗ kickflip · ↖ heelflip · ↑ front flip · → BS shove-it · ← FS shove-it · ↘ 360 flip · ↙ laser flip · ↓ impossible
+function flickDir(dx, dy) {
+  const a = Math.atan2(dx, -dy) * 180 / PI, aa = Math.abs(a), s = a < 0 ? -1 : 1;
+  if (aa < 22.5) return ['front', 1];
+  if (aa < 67.5) return ['flip', -s];
+  if (aa < 112.5) return ['shove', -s];
+  if (aa < 157.5) return ['tre', -s];
+  return ['imposs', 1];
+}
+// two fingers on the board: opposite vertical = scissor, apart sideways = split, toward each other = pinch
+function readTwo() {
+  const A = pt, B2 = pt.two, w = padRect().width, thr = w * 0.28;
+  const d1x = A.x - B2.a0.x, d1y = A.y - B2.a0.y, d2x = B2.x - B2.x0, d2y = B2.y - B2.y0;
+  const gap0 = Math.hypot(B2.x0 - B2.a0.x, B2.y0 - B2.a0.y), gap = Math.hypot(B2.x - A.x, B2.y - A.y);
+  const m1 = Math.hypot(d1x, d1y), m2 = Math.hypot(d2x, d2y);
+  if (m1 < thr || m2 < thr) return;
+  let type = null;
+  if (gap < gap0 - thr) type = 'pinch';
+  else if (Math.sign(d1y) !== Math.sign(d2y) && Math.abs(d1y) > Math.abs(d1x) && Math.abs(d2y) > Math.abs(d2x)) type = 'scissor';
+  else if (Math.sign(d1x) !== Math.sign(d2x) && gap > gap0 + thr * 0.5) type = 'split';
+  if (!type) return;
+  pt.decided = true; doTrick(type, 1);
+}
+const lift = e => {
+  if (joy && e.pointerId === joy.id) { joy = null; knob.style.transform = ''; input.steer = 0; input.push = 0; joyEl.style.left = ''; joyEl.style.top = ''; joyEl.style.bottom = ''; }
+  if (pt && pt.two && e.pointerId === pt.two.id) { if (!pt.decided) readTwo(); pt.decided = true; pt.two.gone = true; return; }
+  if (pt && e.pointerId === pt.id) {
+    if (pt.two && !pt.decided) readTwo();
+    if (!pt.decided && !pt.two) {
+      const dx = pt.x - pt.x0, dy = pt.y - pt.y0, w = padRect().width, quick = performance.now() - pt.t0 < 450;
+      if (pt.kind === 'side') doTrick('flip', pt.s);
+      else if (pt.pend) doTrick('shove', pt.pend);
+      else if (pt.kind === 'pop' && quick && Math.hypot(dx, dy) > w * 0.22) doTrick(...flickDir(dx, dy)); // short, fast flick read on release
+    }
+    pt = null; padZoneOn(null); $('#pdot').style.display = 'none'; $('#spinRing').style.display = 'none'; input.grab = false; }
+};
+touchEl.addEventListener('pointerup', lift); touchEl.addEventListener('pointercancel', lift);
+function showDot(x, y) { const d = $('#pdot'); d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px'; }
+function readTouch() {
+  if (!pt) return;
+  if (pt.two) { input.grab = false; return; }
+  const now = performance.now(), held = now - pt.t0, moved = Math.hypot(pt.x - pt.x0, pt.y - pt.y0);
+  if (!pt.decided && pt.kind === 'side' && held > 190 && moved < 18) { pt.decided = true; doTrick('flip', pt.s); }
+  if (!pt.decided && pt.pend && now - pt.pendT > 170) { pt.decided = true; doTrick('shove', pt.pend); }
+  input.grab = !pt.circling && pt.kind === 'mid' && held > 120 && moved < 30;
+}
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ---------------- desktop input ---------------- */
+addEventListener('keydown', e => {
+  if (e.repeat) { input.keys[e.code] = true; return; }
+  input.keys[e.code] = true;
+  if (replay && ['Space', 'Enter', 'Escape'].includes(e.code)) { e.preventDefault(); skipReplay(); return; }
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  AU.init();
+  if (e.code === 'Space') { if (!started) startGame(); else pop(false); }
+  const dir = (input.keys.KeyD || input.keys.ArrowRight) ? 1 : -1;
+  if (e.code === 'Digit1') doTrick('flip', -1);
+  if (e.code === 'Digit2') doTrick('flip', 1);
+  if (e.code === 'Digit3') doTrick('shove', dir);
+  if (e.code === 'Digit4') doTrick('tre', dir);
+  if (e.code === 'Digit5') doTrick('varial', dir);
+  if (e.code === 'Digit6') doTrick('hard', dir);
+  if (e.code === 'Digit7') doTrick('shove360', dir);
+  if (e.code === 'Digit8') doTrick('front', 1);
+  if (e.code === 'Digit9') doTrick('imposs', 1);
+  if (e.code === 'Digit0') doTrick('scissor', 1);
+  if (e.code === 'Minus') doTrick('split', dir);
+  if (e.code === 'Equal') doTrick('pinch', 1);
+  const b = document.querySelector(`#dbtns [data-k="${e.code === 'Space' ? 'jump' : e.code.replace('Digit', '')}"]`); if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); }
+});
+addEventListener('keyup', e => { input.keys[e.code] = false; });
+document.querySelectorAll('#dbtns button').forEach(b => b.addEventListener('pointerdown', e => {
+  e.preventDefault(); AU.init(); const k = b.dataset.k;
+  if (k === 'jump') { if (!started) startGame(); else pop(false); }
+  else if (k === '1') doTrick('flip', -1); else if (k === '2') doTrick('flip', 1); else if (k === '3') doTrick('shove', -1); else doTrick('tre', -1);
+}));
+function readKeys(dt) {
+  if (TOUCH) return;
+  const k = input.keys;
+  input.push = (k.ArrowUp || k.KeyW) ? 1 : (k.ArrowDown || k.KeyS) ? -1 : 0;
+  input.steer = (k.ArrowRight || k.KeyD) ? 1 : (k.ArrowLeft || k.KeyA) ? -1 : 0;
+  if (k.KeyQ) input.twist -= 10.5 * dt; if (k.KeyE) input.twist += 10.5 * dt;
+  input.grab = !!(k.KeyF || k.KeyC);
+}
+
+/* ---------------- start screen ---------------- */
+const thumbs = { L: new Set(), R: new Set() }; let holdT = 0;
+for (const [side, el] of [['L', $('#thL')], ['R', $('#thR')]]) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); AU.init(); thumbs[side].add(e.pointerId); el.classList.add('on'); });
+  const up = e => { thumbs[side].delete(e.pointerId); if (!thumbs[side].size) el.classList.remove('on'); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+$('#goBtn').addEventListener('click', () => { AU.init(); startGame(); });
+function startGame() {
+  if (started) return;
+  started = true; $('#start').classList.remove('show'); paused = false; buzz(40); AU.coin();
+  setHint('start'); layoutHint();
+  if (!store.get('seen-' + mode, false)) openGoals();
+}
+
+/* ---------------- tricks & combo ---------------- */
+// Trick motion: the tail strikes and the board pops nose-up, then levels; rotations start fast and
+// slow into the catch (the board is "caught" level before the landing); landings compress on a spring.
+const CATCH = 0.8;                         // share of a trick's time spent rotating; the rest is the catch
+const rotEase = t => { const u = clamp(t / CATCH, 0, 1); return 1 - Math.pow(1 - u, 2.4); };
+function pop(nollie) {
+  if (paused || replay) return false;
+  const T = MODES[mode];
+  if (P.state === 'ground') {
+    const [gx, gz] = grad(P.x, P.z), [fx, fz] = fwdOf(P.yaw), a = Math.atan(gx * fx + gz * fz);
+    takeoff(fx * P.speed * Math.cos(a), P.speed * Math.sin(a) + T.jump, fz * P.speed * Math.cos(a));
+    P.popName = T.pop[nollie ? 1 : 0]; P.popT = 0; P.popDir = nollie ? -1 : 1;
+    AU.pop(); buzz(15); emit(P.x - Math.sin(P.yaw) * 0.35 * P.popDir, P.y + 0.02, P.z - Math.cos(P.yaw) * 0.35 * P.popDir, 6, 1.2, 0.8, '#ffffff');
+    return true;
+  }
+  if (P.state === 'grind') { endGrind(true); P.popT = 0; P.popDir = 1; AU.pop(); buzz(15); return true; }
+  return false;
+}
+function doTrick(type, s) {
+  if (paused || replay) return;
+  const rs = resolveTrick(mode, type, s); if (!rs) return; [type, s] = rs;
+  if (P.state === 'ground' || P.state === 'grind') pop(false);
+  if (P.state !== 'air') return;
+  if (P.trick) { if (!P.queued) P.queued = { type, s }; return; }
+  startTrick(type, s);
+}
+function startTrick(type, s) {
+  const def = MODES[mode].T[type]; if (!def) return;
+  P.trick = { type, s, t: 0, def }; AU.whoosh(); buzz(8);
+  // a finger gesture takes a moment to read: early in a jump, give the board just enough float to finish the trick
+  if (P.airT < 0.4) {
+    const need = def.d * CATCH + 0.04, dh = Math.max(0, P.y - H(P.x, P.z));
+    const tLand = (P.vy + Math.sqrt(Math.max(0, P.vy * P.vy + 2 * G * dh))) / G;
+    if (tLand < need) { const vNeed = (G * need) / 2 - dh / need; P.vy = Math.min(Math.max(P.vy, vNeed), P.vy + 2.6); }
+  }
+}
+function takeoff(vx, vy, vz, qpN) {
+  P.state = 'air'; P.vx = vx; P.vy = vy; P.vz = vz; P.airT = 0; P.spin = 0; P.spinTarget = 0; P.done = []; P.trick = null; P.queued = null; P.grab = 0; P.grabT = 0; P.qpN = qpN || null; P.popName = '';
+  P.popT = -1; P.airStart = time;
+  input.twist = 0; setHint('air');
+}
+const SPIN_PTS = { 180: 200, 360: 500, 540: 900, 720: 1400, 900: 2000, 1080: 2800 };
+const spinName = (k, sgn) => (sgn > 0 ? 'FS ' : 'BS ') + Math.abs(k) * 180;
+function addToCombo(name, pts) { combo.list.push(name); combo.pts += pts; }
+// Board trick + body rotation read as one trick, the way skaters name them: BS 180 KICKFLIP, FS BIGSPIN, FS 180 OLLIE
+function commitAir(k) {
+  const T = MODES[mode], tricks = [], deg = Math.abs(k) * 180, dir = P.spin > 0 ? 'FS' : 'BS';
+  let done = P.done.slice();
+  if (deg) {
+    if (done.length === 1 && deg <= 360) {
+      const [nm, pts] = done[0];
+      const name = (mode === 'skate' && deg === 180 && /360 SHOVE-IT$/.test(nm)) ? (nm.startsWith('FS') ? 'FS BIGSPIN' : 'BS BIGSPIN') : `${dir} ${deg} ${nm}`;
+      tricks.push([name, Math.round((pts + (SPIN_PTS[deg] || 0)) * 1.25)]); done = [];
+    } else if (!done.length) tricks.push([`${dir} ${deg} ${P.popName || T.pop[0]}`, SPIN_PTS[deg] || 3000]);
+    else { done.forEach(d => tricks.push(d)); tricks.push([spinName(k, P.spin), SPIN_PTS[deg] || 3000]); done = []; }
+  }
+  done.forEach(d => tricks.push(d));
+  if (P.grabT > 0.25) tricks.push([T.grab, Math.round(150 + P.grabT * 250)]);
+  return tricks;
+}
+function checkFlipGoal() { const [fl, fr] = MODES[mode].T.flip.n; if (P.done.some(d => d[0].endsWith(fl) || d[0].endsWith(fr))) completeGoal(0); }
+function land(h) {
+  const T = MODES[mode], airT = P.airT, impact = P.vy; P.y = h;
+  const k = Math.round(P.spin / PI), r = Math.abs(P.spin - k * PI);
+  const trickBad = P.trick && P.trick.t < CATCH;
+  if (airT > 0.2 && (r > 0.62 || trickBad)) return bail(trickBad ? 'הטריק לא נגמר' : 'נחיתה עקומה', impact < -9 || airT > 1.15);
+  if (P.trick) finishTrick();
+  const [gx, gz] = grad(P.x, P.z), s = Math.hypot(gx, gz);
+  let dx = P.vx, dz = P.vz;
+  if (s > 0.25) { const dn = Math.abs(P.vy) * Math.sin(Math.atan(s)) * 0.9; dx += -gx / s * dn; dz += -gz / s * dn; }
+  const sp = Math.hypot(dx, dz); if (sp > 0.3) P.yaw = Math.atan2(dx, dz);
+  P.speed = Math.min(sp * 0.96, T.max * 1.25); P.state = 'ground'; P.qpN = null;
+  P.spinVis = mode === 'skate' ? (P.spin - k * PI) : (P.spin - k * PI + (Math.abs(k) % 2 ? PI : 0));
+  P.trick = null; P.queued = null; P.popT = -1;
+  P.sqV = -clamp(-impact * 0.045, 0.05, 0.55);
+  if (airT < 0.2) { setHint('ground'); return; }
+  const tricks = commitAir(k);
+  if (!tricks.length && airT > 0.45) tricks.push([(airT > 1.0 ? 'BIG ' : '') + (P.popName || T.pop[0]), Math.round(airT * 160)]);
+  tricks.forEach(t => addToCombo(t[0], t[1]));
+  const perfect = r < 0.2;
+  if (tricks.length) { if (perfect) combo.pts = Math.round(combo.pts * 1.1); showFeed(combo.list, combo.pts, combo.list.length); flash(perfect ? 'PERFECT!' : 'CLEAN', perfect ? 'perfect' : 'clean'); combo.timer = 1.1; }
+  checkFlipGoal(); if (Math.abs(k) >= 2) completeGoal(1);
+  AU.land(Math.min(airT, 2)); buzz(perfect ? [20, 30, 20] : 25);
+  emit(P.x, P.y + 0.03, P.z, 16, 2.5, 1.2, '#ffffff');
+  setHint('ground');
+  const airPts = tricks.reduce((a, t) => a + t[1], 0);
+  if (P.done.length && (airPts >= 650 || tricks.length >= 2)) queueReplay();
+}
+function finishTrick() {
+  const tr = P.trick, name = tr.def.n[tr.s < 0 ? 0 : 1], last = P.done.at(-1);
+  if (last && (last[0] === name || last[0] === 'DOUBLE ' + name)) { P.done.pop(); P.done.push([(last[0].startsWith('DOUBLE') ? 'TRIPLE ' : 'DOUBLE ') + name, last[1] + tr.def.p + 300]); }
+  else P.done.push([name, tr.def.p]);
+  P.trick = null;
+  showFeed(combo.list.concat(P.done.map(d => d[0])), 0, 0);
+}
+function bankCombo() {
+  if (!combo.list.length) return;
+  const mult = combo.list.length, total = combo.pts * mult;
+  score += total; const pr = prog(mode); if (score > pr.best) { pr.best = score; store.set('progress', progress); }
+  showFeed(combo.list, 0, 0); $('#pts').textContent = '+' + total.toLocaleString('en') + (mult > 1 ? `  (x${mult})` : '');
+  if (mult >= 3) AU.coin();
+  combo.list = []; combo.pts = 0; clearFeedSoon(1300);
+}
+function bail(why, hard) {
+  P.state = 'bail'; P.bailT = 1.1; P.trick = null; P.queued = null; P.rail = null; P.popT = -1; P.bailHit = false; tiltG.position.y = 0.12;
+  P.bailRot.set((Math.random() - 0.5) * 14, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 14);
+  combo.list = []; combo.pts = 0; $('#pts').textContent = ''; $('#balance').style.display = 'none';
+  if (hard && mode === 'skate') {
+    P.foldTarget = 0.6; P.bailT = 2.0; P.bailRot.multiplyScalar(0.45);
+    $('#tricks').textContent = 'הקרש נשבר! קרש חדש בדרך';
+    flash('SNAPPED!', 'bail'); AU.crack(); buzz([120, 40, 160]);
+    emit(P.x, P.y + 0.1, P.z, 34, 3.5, 3, '#d9b27c');
+  } else { $('#tricks').textContent = why || ''; flash('BAIL!', 'bail'); AU.bail(); buzz([60, 40, 90]); }
+  clearFeedSoon(P.bailT * 1000); setHint('none');
+}
+function startGrind(rail, t) {
+  const T = MODES[mode];
+  const k = Math.round(P.spin / (Math.PI / 2)), r = Math.abs(P.spin - k * Math.PI / 2);
+  if ((P.trick && P.trick.t < 0.8) || r > 0.55) return false;
+  const odd = Math.abs(k) % 2 === 1; if (odd && mode !== 'skate') return false;
+  if (P.trick) finishTrick();
+  const kk = Math.round(P.spin / Math.PI);
+  commitAir(kk).forEach(tr => addToCombo(tr[0], tr[1])); checkFlipGoal();
+  P.done = []; P.grabT = 0;
+  const d = P.vx * rail.dir.x + P.vz * rail.dir.z;
+  P.state = 'grind'; P.rail = rail; P.rt = t; P.rdir = d >= 0 ? 1 : -1; P.speed = Math.max(Math.abs(d), 4.5);
+  P.grindT = 0; P.bal = (Math.random() - 0.5) * 0.3; P.grindName = odd ? T.slide : T.grind;
+  P.spinVis = odd ? Math.PI / 2 : 0; P.spin = 0;
+  P.yaw = Math.atan2(rail.dir.x * P.rdir, rail.dir.z * P.rdir);
+  AU.land(0.3); buzz(20); setHint('grind'); $('#balance').style.display = 'block';
+  showFeed(combo.list.concat(P.grindName), combo.pts, combo.list.length + 1);
+  return true;
+}
+function endGrind(popped) {
+  const rail = P.rail; if (!rail) return;
+  addToCombo(`${P.grindName} ${P.grindT.toFixed(1)}s`, Math.round(100 + P.grindT * 220));
+  if (P.grindT >= 2) completeGoal(2);
+  const dx = rail.dir.x * P.rdir, dz = rail.dir.z * P.rdir;
+  P.rail = null; $('#balance').style.display = 'none';
+  takeoff(dx * P.speed, popped ? MODES[mode].jump * 0.9 : 1.2, dz * P.speed);
+  showFeed(combo.list, combo.pts, combo.list.length);
+}
+
+/* ---------------- physics step ---------------- */
+const G = 14, ACC = 7.5, BRAKE = 12, TURN = 2.3;
+let sparkAcc = 0;
+function step(dt) {
+  const T = MODES[mode];
+  readKeys(dt);
+  const [fx, fz] = fwdOf(P.yaw);
+  if (P.state === 'ground') {
+    const [gx, gz] = grad(P.x, P.z), sl = gx * fx + gz * fz, a = Math.atan(sl);
+    P.speed += -G * Math.sin(a) * dt;
+    if (input.push > 0.15 && P.speed < T.max) P.speed += ACC * input.push * dt * (P.speed < 3 ? 1.4 : 1);
+    if (input.push < -0.35) P.speed = Math.max(0, P.speed - BRAKE * -input.push * dt);
+    P.speed -= (0.35 + P.speed * 0.025) * dt * Math.sign(P.speed);
+    if (Math.abs(sl) < 0.05 && Math.abs(P.speed) < 0.05 && input.push <= 0.15) P.speed = 0;
+    P.yaw -= input.steer * TURN * dt * (0.55 + 0.45 * Math.min(1, P.speed / 5));
+    if (P.speed < 0) { P.yaw += Math.PI; P.speed = -P.speed; }
+    const [fx2, fz2] = fwdOf(P.yaw), hor = P.speed * Math.cos(a) * dt;
+    let nx = P.x + fx2 * hor, nz = P.z + fz2 * hor, hn = H(nx, nz);
+    if (hn - P.y > 0.25) {
+      if (H(nx, P.z) - P.y <= 0.25) nz = P.z; else if (H(P.x, nz) - P.y <= 0.25) nx = P.x; else { nx = P.x; nz = P.z; P.yaw += Math.PI; }
+      P.speed *= 0.4; hn = H(nx, nz); AU.land(0.1);
+    }
+    const vy = P.speed * Math.sin(a);
+    P.x = nx; P.z = nz;
+    for (const q of QPS) {
+      const d = (P.x - q.ox) * q.nx + (P.z - q.oz) * q.nz;
+      if (d >= QDMAX - 0.03 && vy > 0.5) {
+        const vhx = fx2 * P.speed * Math.cos(a), vhz = fz2 * P.speed * Math.cos(a), vn = vhx * q.nx + vhz * q.nz;
+        P.x -= q.nx * 0.05; P.z -= q.nz * 0.05;
+        takeoff(vhx - q.nx * vn, P.speed * 0.95, vhz - q.nz * vn, q); P.y = H(P.x, P.z); return;
+      }
+    }
+    if (hn < P.y + vy * dt - 0.12) takeoff(fx2 * P.speed * Math.cos(a), vy, fz2 * P.speed * Math.cos(a));
+    else P.y = hn;
+    P.spinVis *= Math.exp(-7 * dt);
+    if (combo.list.length) { combo.timer -= dt; if (combo.timer <= 0) bankCombo(); }
+    if (hintState === 'start' && P.speed > 4) setHint('ground');
+    input.twist = 0;
+  } else if (P.state === 'air') {
+    P.airT += dt; P.vy -= G * dt;
+    const px = P.x, pz = P.z, py = P.y;
+    P.x += P.vx * dt; P.y += P.vy * dt; P.z += P.vz * dt;
+    if (P.qpN) { const q = P.qpN, d = (P.x - q.ox) * q.nx + (P.z - q.oz) * q.nz; if (d > QDMAX - 0.04) { P.x -= q.nx * (d - QDMAX + 0.04); P.z -= q.nz * (d - QDMAX + 0.04); } }
+    if (input.steer && !P.qpN && Math.hypot(P.vx, P.vz) > 0.8) { const a = -input.steer * 0.9 * dt, cs = Math.cos(a), sn = Math.sin(a), vx = P.vx; P.vx = vx * cs + P.vz * sn; P.vz = -vx * sn + P.vz * cs; P.yaw = Math.atan2(P.vx, P.vz); }
+    P.spinTarget += input.twist; input.twist = 0;
+    P.spin += (P.spinTarget - P.spin) * Math.min(1, 14 * dt);
+    if (P.trick) { P.trick.t += dt / P.trick.def.d; if (P.trick.t >= 1 || (P.queued && P.trick.t >= CATCH)) { finishTrick(); if (P.queued) { const q = P.queued; P.queued = null; startTrick(q.type, q.s); } } }
+    P.grab += ((input.grab ? 1 : 0) - P.grab) * Math.min(1, 12 * dt);
+    if (input.grab) P.grabT += dt;
+    const kLive = Math.round(Math.abs(P.spin) / Math.PI);
+    if (kLive >= 1 && !P.trick) $('#pts').textContent = (kLive * 180) + '°';
+    if (P.vy <= 0.8) for (const r of RAILS) {
+      const ax = P.x - r.a.x, az = P.z - r.a.z, t = (ax * r.dir.x + az * r.dir.z) / r.len;
+      if (t < 0.03 || t > 0.97) continue;
+      const cx = r.a.x + r.dir.x * t * r.len, cz = r.a.z + r.dir.z * t * r.len, dist = Math.hypot(P.x - cx, P.z - cz), ry = r.a.y + T.grindY;
+      if (dist < 0.38 && P.y - ry < 0.3 && P.y - ry > -0.25) { if (startGrind(r, t)) { P.x = cx; P.z = cz; P.y = ry; return; } }
+    }
+    const h = H(P.x, P.z);
+    if (P.y <= h) { if (py < h - 0.45) { P.x = px; P.z = pz; P.vx *= -0.25; P.vz *= -0.25; } else land(h); }
+    P.x = clamp(P.x, -HALF + 0.3, HALF - 0.3); P.z = clamp(P.z, -HALF + 0.3, HALF - 0.3);
+  } else if (P.state === 'grind') {
+    const r = P.rail;
+    P.speed = Math.max(2.5, P.speed - 1.0 * dt);
+    P.rt += P.rdir * P.speed * dt / r.len; P.grindT += dt;
+    P.bal += (P.bal * 1.5 + (Math.random() - 0.5) * 1.6) * dt - input.steer * 2.6 * dt;
+    if (Math.abs(P.bal) >= 1) { bail('איבדתם איזון'); return; }
+    P.x = r.a.x + r.dir.x * P.rt * r.len; P.z = r.a.z + r.dir.z * P.rt * r.len; P.y = r.a.y + T.grindY;
+    sparkAcc += dt * (150 + P.speed * 22);
+    const dxr = r.dir.x * P.rdir, dzr = r.dir.z * P.rdir;
+    while (sparkAcc > 1) { sparkAcc -= 1; emitSpark(P.x, r.a.y + 0.03, P.z, dxr, dzr, P.speed); }
+    if (P.rt <= 0 || P.rt >= 1) endGrind(false);
+    input.twist = 0;
+  } else if (P.state === 'bail') {
+    P.bailT -= dt; P.speed *= Math.exp(-3 * dt);
+    const [fx3, fz3] = fwdOf(P.yaw); P.x = clamp(P.x + fx3 * P.speed * dt, -HALF + 0.5, HALF - 0.5); P.z = clamp(P.z + fz3 * P.speed * dt, -HALF + 0.5, HALF - 0.5);
+    P.vy = (P.vy || 0) - G * dt; P.y = Math.max(H(P.x, P.z), P.y + Math.min(P.vy, 0) * dt);
+    if (P.bailT <= 0) { P.state = 'ground'; P.speed = 0; P.spin = P.spinVis = 0; P.vy = 0; tiltG.rotation.set(0, 0, 0); tiltG.position.y = 0; setHint('ground'); if (P.foldTarget) { P.foldTarget = 0; P.fold = 0; flash('NEW DECK', 'clean'); AU.coin(); } }
+    input.twist = 0;
+  }
+  const pr = prog(mode);
+  letterSprites.forEach((sp, i) => {
+    if (pr.letters[i]) return;
+    if (Math.hypot(P.x - sp.position.x, P.y + 0.4 - sp.position.y, P.z - sp.position.z) < 1.25) {
+      pr.letters[i] = 1; store.set('progress', progress); renderLetters(); AU.coin(); buzz(20);
+      emit(sp.position.x, sp.position.y, sp.position.z, 24, 4, 4, '#ffd23f'); toast(`אות ${LETTERS[i]} · ${pr.letters.filter(Boolean).length}/5`);
+      if (pr.letters.every(Boolean)) completeGoal(3);
+    }
+  });
+}
+
+/* ---------------- render sync ---------------- */
+// lowest world-space point of a model: exact for ordinary meshes, instance-aware box for instanced ones
+function sampleGeo(g) {
+  const pa = g.attributes.position, n = pa.count, out = [], step = Math.max(1, Math.floor(n / 96));
+  const pick = new Set(); for (let i = 0; i < n; i += step) pick.add(i);
+  // keep the extreme points in 14 directions, so a rotated mesh's true lowest point is never skipped
+  const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]];
+  for (const d of dirs) { let bi = 0, bv = -Infinity; for (let i = 0; i < n; i++) { const v = pa.getX(i) * d[0] + pa.getY(i) * d[1] + pa.getZ(i) * d[2]; if (v > bv) { bv = v; bi = i; } } pick.add(bi); }
+  for (const i of pick) out.push(pa.getX(i), pa.getY(i), pa.getZ(i));
+  return out;
+}
+function lowestY(root) {
+  let lo = Infinity;
+  root.traverse(o => {
+    if (!o.isMesh || !o.visible) return;
+    if (o.isInstancedMesh) { if (!o.boundingBox) o.computeBoundingBox(); _box.copy(o.boundingBox).applyMatrix4(o.matrixWorld); lo = Math.min(lo, _box.min.y); return; }
+    // a fixed sample of each mesh's points (its extremes along every axis plus an even spread), cached once per geometry
+    const smp = o.geometry.userData.lowSample ||= sampleGeo(o.geometry), e = o.matrixWorld.elements;
+    for (let i = 0; i < smp.length; i += 3) { const wy = e[1] * smp[i] + e[5] * smp[i + 1] + e[9] * smp[i + 2] + e[13]; if (wy < lo) lo = wy; }
+  });
+  return lo;
+}
+const _box = new THREE.Box3(), _v3 = new THREE.Vector3(), tmpM = new THREE.Matrix4(), camPos = new THREE.Vector3(0, 2, 10), camLook = new THREE.Vector3();
+let wheelRot = 0;
+function sync(dt, t) {
+  const T = MODES[mode], [fx, fz] = fwdOf(P.yaw);
+  const targetUp = new THREE.Vector3(0, 1, 0);
+  if (P.state === 'ground') { const [gx, gz] = grad(P.x, P.z); targetUp.set(-gx, 1, -gz).normalize(); }
+  P.up.lerp(targetUp, Math.min(1, (P.state === 'ground' ? 18 : 4) * dt)).normalize();
+  const f = new THREE.Vector3(fx, 0, fz); f.addScaledVector(P.up, -f.dot(P.up)).normalize();
+  tmpM.makeBasis(new THREE.Vector3().crossVectors(P.up, f), P.up, f); vehicle.quaternion.setFromRotationMatrix(tmpM);
+  vehicle.position.set(P.x, P.y, P.z);
+  const spinNow = P.state === 'air' ? P.spin : P.spinVis;
+  // pop: the tail strikes, the nose rises, then the front foot levels the board
+  let pp = 0, pl = 0;
+  if (P.popT >= 0 && P.state === 'air') {
+    P.popT += dt; const tt = P.popT, k = tt < 0.05 ? tt / 0.05 : Math.pow(Math.max(0, 1 - (tt - 0.05) / 0.26), 2);
+    pp = 0.55 * k * P.popDir * T.popK; pl = Math.abs(Math.sin(pp)) * T.popL;
+    if (tt > 0.4) P.popT = -1;
+  }
+  // landing spring, truck lean, broken-deck fold
+  const sa = -320 * P.sq - 20 * P.sqV; P.sqV += sa * dt; P.sq += P.sqV * dt;
+  P.lean += ((P.state === 'ground' ? input.steer * clamp(P.speed / 3, 0, 1) : 0) - P.lean) * Math.min(1, 9 * dt);
+  P.fold += (P.foldTarget - P.fold) * Math.min(1, 16 * dt);
+  const skate = mode === 'skate';
+  tiltG.rotation.order = 'YXZ';
+  if (P.state === 'bail') { P.bailRot.multiplyScalar(Math.exp(-1.2 * dt)); tiltG.rotation.x += P.bailRot.x * dt; tiltG.rotation.y += P.bailRot.y * dt; tiltG.rotation.z += P.bailRot.z * dt; }
+  else {
+    const lean = (P.state === 'ground' && !skate) ? -P.lean * 0.2 : 0, balLean = P.state === 'grind' ? P.bal * 0.45 : 0;
+    tiltG.rotation.set((P.state === 'air' ? clamp(-P.vy * 0.03, -0.3, 0.3) : 0) + (skate ? 0 : P.sq * 0.8), spinNow, lean + balLean);
+    tiltG.position.y = 0;
+  }
+  const ch = P.trick ? P.trick.def.f(rotEase(P.trick.t), P.trick.s) : {};
+  const px = { pp, pl, lean: P.lean, flex: skate ? clamp(-P.sq, 0, 0.08) * 0.4 : 0, fold: P.fold };
+  model.pose(ch, P.grab, px);
+  // contact: nothing may pass through the floor. In the air or a bail the lowest point of the
+  // model is held on the ground (the tail strike of a pop, a flip brushing the floor, a tumbling board)
+  if (P.state === 'air' || P.state === 'bail') {
+    vehicle.updateMatrixWorld(true);
+    const gy = H(P.x, P.z), under = gy + 0.002 - lowestY(model.root);
+    if (under > 0) {
+      vehicle.position.y += under;
+      if (P.state === 'bail') {
+        P.bailRot.multiplyScalar(Math.exp(-6 * dt));
+        if (!P.bailHit) { P.bailHit = true; AU.land(0.6); emit(P.x, gy + 0.03, P.z, 10, 2, 1, '#ffffff'); }
+      }
+    }
+  }
+  wheelRot += (P.state === 'ground' ? P.speed : P.state === 'air' ? P.speed * 0.2 : 0) * dt / (mode === 'bmx' ? 0.255 : mode === 'scooter' ? 0.055 : mode === 'inline' ? 0.04 : 0.027);
+  model.wheels.forEach(w => w.rotation.x = wheelRot);
+  const gh = H(P.x, P.z); blob.position.set(P.x, gh + 0.012, P.z);
+  const s = (mode === 'bmx' ? 0.9 : mode === 'scooter' ? 0.55 : 0.5) * clamp(1 - (P.y - gh) * 0.15, 0.4, 1);
+  blob.scale.set(s * (mode === 'bmx' || mode === 'scooter' ? 0.42 : 0.6), s, 1); blob.rotation.z = -P.yaw;
+  // camera
+  const [cd, chh] = T.cam, portrait = innerHeight > innerWidth;
+  const dist = cd * (portrait ? 1.15 : 1) + Math.min(P.speed, 14) * 0.03, side = P.state === 'grind' ? 0.75 : 0;
+  const tgt = new THREE.Vector3(P.x - fx * dist + fz * side, Math.max(P.y, gh) + chh + (P.state === 'air' ? 0.4 : P.state === 'grind' ? 0.35 : 0), P.z - fz * dist - fx * side);
+  const cg = H(tgt.x, tgt.z); if (tgt.y < cg + 0.5) tgt.y = cg + 0.5;
+  camPos.lerp(tgt, 1 - Math.exp(-(P.state === 'air' ? 3.5 : 6) * dt));
+  camLook.lerp(new THREE.Vector3(P.x + fx * 1.4, P.y + 0.35, P.z + fz * 1.4), 1 - Math.exp(-10 * dt));
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  if (window.__fp && __fp.cam) { const c = __fp.cam; camera.position.set(P.x + c[0], P.y + c[1], P.z + c[2]); camera.lookAt(P.x, P.y + c[3], P.z); }
+  sun.position.set(P.x + 6, 14, P.z + 5); sun.target.position.set(P.x, 0, P.z);
+  // grind glow
+  const grinding = P.state === 'grind' && P.rail;
+  glow.visible = grinding;
+  if (grinding) { const fl = 0.75 + Math.random() * 0.5; glow.position.set(P.x, P.rail.a.y + 0.04, P.z); glow.scale.setScalar(0.42 * fl); sparkLight.position.copy(glow.position); sparkLight.intensity = 2.2 * fl; }
+  else sparkLight.intensity = 0;
+  letterSprites.forEach((sp, i) => { sp.position.y = LETTER_POS[i][1] + Math.sin(t * 2 + i) * 0.12; });
+  $('#spd').textContent = Math.round(P.speed * 3.6 * (P.state === 'bail' ? 0 : 1));
+  shownScore += (score - shownScore) * Math.min(1, 8 * dt); if (Math.abs(score - shownScore) < 1) shownScore = score;
+  $('#score').textContent = Math.round(shownScore).toLocaleString('en');
+  if (P.state === 'grind') { $('#balance i').style.left = (50 + P.bal * 50) + '%'; $('#tricks').textContent = combo.list.concat(`${P.grindName} ${P.grindT.toFixed(1)}s`).slice(-4).join(' + '); }
+  AU.setLoops(P.state === 'ground' ? Math.min(0.5, P.speed * 0.045) : 0, grinding ? 0.35 : 0);
+  if (started && !paused) { REC.push({ t, p: vehicle.position.clone(), q: vehicle.quaternion.clone(), tq: tiltG.quaternion.clone(), ty: tiltG.position.y, ch, g: P.grab, x: px, air: P.state === 'air', w: wheelRot }); if (REC.length > 360) REC.shift(); }
+}
+
+/* ---------------- slow-motion replay + strobe ---------------- */
+const REC = [];
+function queueReplay() {
+  if (!store.get('replayOn', true) || time - lastReplay < 7) return;
+  replayQueued = { from: P.airStart - 0.45, at: time + 0.55 };
+}
+function startReplay() {
+  const q = replayQueued; replayQueued = null;
+  const frames = REC.filter(f => f.t >= q.from);
+  if (frames.length < 12 || !frames.some(f => f.air)) return;
+  replay = { frames, t: frames[0].t, end: frames.at(-1).t, phase: 'play', ang: P.yaw + PI * 0.55, hold: 0, ghosts: null };
+  lastReplay = time; paused = true; document.body.classList.add('replaying');
+  $('#replay').innerHTML = '<i></i>REPLAY <b>x0.3</b><small>הקישו לדלג</small>'; $('#replay').classList.add('show');
+  AU.setLoops(0, 0); AU.whoosh();
+}
+const lerpCh = (a, b, k) => { const o = {}; for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) { const va = a[key] || 0, vb = b[key] || 0; o[key] = Math.abs(vb - va) > 2 ? va : va + (vb - va) * k; } return o; };
+function applyFrame(a, b, k, root, tilt, mdl) {
+  root.position.lerpVectors(a.p, b.p, k); root.quaternion.slerpQuaternions(a.q, b.q, k);
+  tilt.quaternion.slerpQuaternions(a.tq, b.tq, k); tilt.position.y = a.ty + (b.ty - a.ty) * k;
+  mdl.pose(lerpCh(a.ch, b.ch, k), a.g + (b.g - a.g) * k, lerpCh(a.x, b.x, k));
+  mdl.wheels.forEach(w => w.rotation.x = a.w + (b.w - a.w) * k);
+}
+function frameAt(tt) {
+  const F = replay.frames; let i = 0; while (i < F.length - 2 && F[i + 1].t < tt) i++;
+  const a = F[i], b = F[i + 1] || a; return [a, b, b.t > a.t ? clamp((tt - a.t) / (b.t - a.t), 0, 1) : 0];
+}
+const RDIST = { skate: 1.2, inline: 1.45, scooter: 1.9, bmx: 2.3 };
+function updateReplay(rawDt) {
+  const R = replay;
+  if (R.phase === 'play') {
+    R.t += rawDt * 0.3;
+    const [a, b, k] = frameAt(R.t); applyFrame(a, b, k, vehicle, tiltG, model);
+    const c = vehicle.position, d = RDIST[mode];
+    R.ang += rawDt * 0.4;
+    camera.position.set(c.x + Math.sin(R.ang) * d, Math.max(c.y + 0.3 + d * 0.12, H(c.x, c.z) + 0.15), c.z + Math.cos(R.ang) * d);
+    camera.lookAt(c.x, c.y + 0.18, c.z);
+    if (R.t >= R.end) startStrobe();
+  } else if ((R.hold += rawDt) > 2.8) endReplay();
+}
+function startStrobe() {
+  const R = replay; R.phase = 'strobe'; R.hold = 0;
+  // the last continuous stretch in the air (the jump that triggered the replay)
+  const F = R.frames; let e = F.length - 1; while (e > 0 && !F[e].air) e--; let s0 = e; while (s0 > 0 && F[s0 - 1].air) s0--;
+  const air = F.slice(s0, e + 1);
+  if (air.length < 6) return endReplay();
+  const n = TOUCH ? 6 : 8;
+  R.ghosts = new THREE.Group(); scene.add(R.ghosts);
+  R.gm = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: new THREE.Color(MODES[mode].c), emissiveIntensity: 0.6, transparent: true, opacity: 0.58, depthWrite: false, roughness: 0.5 });
+  for (let i = 0; i < n; i++) {
+    const f = air[Math.round(i * (air.length - 1) / (n - 1))];
+    const root = new THREE.Group(), tilt = new THREE.Group(), m = builders[mode]();
+    root.add(tilt); tilt.add(m.root); applyFrame(f, f, 0, root, tilt, m);
+    m.root.traverse(o => { if (o.isMesh) { o.material = R.gm; o.castShadow = false; } });
+    R.ghosts.add(root);
+  }
+  const lastF = R.frames.at(-1); applyFrame(lastF, lastF, 0, vehicle, tiltG, model);
+  // side-on camera that frames the whole arc
+  const box = new THREE.Box3().setFromObject(R.ghosts).expandByObject(vehicle);
+  const c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const dir = air.at(-1).p.clone().sub(air[0].p); dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(Math.sin(P.yaw), 0, Math.cos(P.yaw)); dir.normalize();
+  // diagonal view from behind and to the side, so the arc also runs into depth (fits a narrow phone screen)
+  const portrait = camera.aspect < 1; camera.fov = portrait ? 80 : 56; camera.updateProjectionMatrix();
+  const tv = Math.tan(camera.fov * PI / 360), th = tv * camera.aspect;
+  const side0 = new THREE.Vector3(dir.z, 0, -dir.x), prefer = Math.sign(side0.dot(camPos.clone().sub(c))) || 1;
+  let best = null;
+  for (const sg of [prefer, -prefer]) {
+    const view = side0.clone().multiplyScalar(sg).multiplyScalar(portrait ? 0.45 : 0.9).addScaledVector(dir, portrait ? -0.9 : -0.42).normalize();
+    const perp = new THREE.Vector3(view.z, 0, -view.x);
+    let lo = 1e9, hi = -1e9; for (const f of air) { const d = f.p.clone().sub(c).dot(perp); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    const width = hi - lo + 0.7, dist = Math.min(4.2, Math.max(width / 2 / th, (size.y + 0.5) / 2 / tv) * 1.05 + 0.4);
+    const cp = c.clone().addScaledVector(view, dist); cp.y = c.y + dist * 0.14;
+    let blocked = false; for (let k = 1; k <= 10; k++) { const q = c.clone().lerp(cp, k / 10); if (H(q.x, q.z) > q.y - 0.1) blocked = true; }
+    if (!blocked) { best = cp; break; }
+    if (!best) best = cp.setY(Math.max(cp.y, H(cp.x, cp.z) + 0.6));
+  }
+  camera.position.copy(best); camera.lookAt(c);
+  $('#replay').innerHTML = 'STROBE<small>הקישו להמשיך</small>';
+  AU.chime();
+}
+function endReplay() {
+  const R = replay; if (!R) return;
+  if (R.ghosts) { R.ghosts.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); scene.remove(R.ghosts); R.gm.dispose(); }
+  replay = null; document.body.classList.remove('replaying'); $('#replay').classList.remove('show'); resize();
+  if (!$('#goals').classList.contains('show') && !$('#settings').classList.contains('show')) paused = false;
+  camPos.copy(camera.position);
+}
+function skipReplay() { if (!replay) return; if (replay.phase === 'play') startStrobe(); else endReplay(); }
+
+/* ---------------- loop ---------------- */
+function resize() {
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
+  renderer.setPixelRatio(prCap); if (composer) { composer.setPixelRatio(prCap); composer.setSize(w, h); }
+  camera.aspect = w / h; camera.fov = w < h ? 64 : 52; camera.updateProjectionMatrix(); layoutHint();
+}
+addEventListener('resize', resize); resize();
+document.addEventListener('visibilitychange', () => { if (document.hidden && AU.ctx) AU.ctx.suspend(); else if (AU.ctx && started) AU.ctx.resume(); });
+let last = performance.now(), acc = 0, time = 0;
+const perf = { t: 0, n: 0, low: 0, told: false };
+function frame(now) {
+  requestAnimationFrame(frame);
+  const rawDt = (now - last) / 1000, dt = Math.min(0.05, rawDt); last = now; time += dt;
+  if (!started) {
+    const both = thumbs.L.size > 0 && thumbs.R.size > 0;
+    holdT = both ? holdT + rawDt : Math.max(0, holdT - rawDt * 2);
+    const off = 100 - clamp(holdT / 0.6, 0, 1) * 100;
+    document.querySelectorAll('.thumb circle').forEach(c => c.style.strokeDashoffset = off);
+    if (holdT >= 0.6) startGame();
+    P.yaw += dt * 0.3;
+  }
+  readTouch();
+  if (started && !paused && !document.hidden) {
+    perf.t += rawDt; perf.n++;
+    if (perf.t >= 3) {
+      const fps = perf.n / perf.t; perf.t = 0; perf.n = 0;
+      perf.low = fps < 40 ? perf.low + 1 : 0;
+      if (perf.low >= 2 && prCap > 1.3) { prCap = Math.max(1.25, prCap - 0.5); perf.low = 0; resize(); if (!perf.told) { perf.told = true; toast('הורדנו קצת רזולוציה כדי שהמשחק ירוץ חלק'); } }
+    }
+  }
+  if (replayQueued && time >= replayQueued.at) { if (P.state === 'ground' && !paused) startReplay(); else replayQueued = null; }
+  if (!paused) { acc += dt; const h = 1 / 120; while (acc >= h) { step(h); acc -= h; } }
+  stepDust(dt); stepSparks(dt);
+  if (replay) updateReplay(Math.min(rawDt, 0.05)); else sync(dt, time);
+  composer ? composer.render() : renderer.render(scene, camera);
+}
+setMode(mode);
+if (location.hash === '#dev') window.__fp = { P, setMode, pop, doTrick, input, startGame, MODES, REC, H, vehicle, get model() { return model; }, get replay() { return replay; }, skipReplay };
+requestAnimationFrame(frame);
+if (PLUG) {
+  try {
+    PLUG.App.addListener('backButton', () => {
+      if (replay) return skipReplay();
+      if ($('#goals').classList.contains('show')) return closeGoals();
+      if ($('#settings').classList.contains('show')) return PLUG.App.exitApp();
+      if (started) { paused = true; $('#settings').classList.add('show'); } else PLUG.App.exitApp();
+    });
+    PLUG.App.addListener('appStateChange', st => { if (!st.isActive && started && !replay) { paused = true; $('#settings').classList.add('show'); } });
+  } catch {}
+}
+window.__ffReady = true;
+setTimeout(() => { const l = $('#loader'); l.style.opacity = 0; setTimeout(() => l.remove(), 500); }, 1400);
+}
+</script>
+</body>
+</html>

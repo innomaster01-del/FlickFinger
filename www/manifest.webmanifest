@@ -1,0 +1,14 @@
+{
+  "name": "FlickFinger",
+  "short_name": "FlickFinger",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#e3173e",
+  "theme_color": "#e3173e",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

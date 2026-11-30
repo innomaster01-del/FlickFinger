@@ -1,0 +1,8 @@
+node_modules/
+android/
+ios/
+www/vendor/
+www/fonts/
+*.keystore
+*.jks
+.DS_Store

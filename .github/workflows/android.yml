@@ -1,0 +1,133 @@
+name: Build Android APK
+
+# Every push to main builds a fresh FlickFinger APK and publishes it on the repo's Releases page.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Bundle three.js and fonts into www/
+        run: npm run vendor
+
+      - name: Create the Android project, icons and splash
+        run: |
+          npx cap add android
+          npx @capacitor/assets generate --android \
+            --iconBackgroundColor "#e3173e" --iconBackgroundColorDark "#e3173e" \
+            --splashBackgroundColor "#e3173e" --splashBackgroundColorDark "#e3173e"
+          npx cap sync android
+
+      - name: Version, full screen, keep the screen on while playing
+        run: |
+          G=android/app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/" $G
+          sed -i -E "s/versionName \"[^\"]+\"/versionName \"$VERSION\"/" $G
+          M=android/app/src/main/AndroidManifest.xml
+          # game activity: no recreation on rotation, screen stays awake
+          sed -i 's|android:launchMode="singleTask"|android:launchMode="singleTask"\n            android:screenOrientation="fullUser"|' $M
+          A=$(find android/app/src/main/java -name MainActivity.java)
+          cat > "$A" <<'JAVA'
+          package com.innomaster.flickfinger;
+
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  immersive();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean hasFocus) {
+                  super.onWindowFocusChanged(hasFocus);
+                  if (hasFocus) immersive();
+              }
+
+              // full screen game: hide the status and navigation bars, swipe from the edge shows them for a moment
+              private void immersive() {
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                  WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                  c.hide(WindowInsetsCompat.Type.systemBars());
+                  c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+              }
+          }
+          JAVA
+
+      # Same signing key on every build, so a new APK installs over the old one.
+      # With the ANDROID_KEYSTORE_* secrets set (see README) the APK is release-signed with your own key;
+      # otherwise a debug key is kept in the Actions cache.
+      - name: Keep the debug signing key between builds
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: flickfinger-debug-keystore-v1
+
+      - name: Build APK
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          cd android
+          chmod +x gradlew
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > $RUNNER_TEMP/release.jks
+            ./gradlew assembleRelease --no-daemon
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            $BT/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk $RUNNER_TEMP/aligned.apk
+            $BT/apksigner sign --ks $RUNNER_TEMP/release.jks --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" \
+              --out ../FlickFinger-$VERSION.apk $RUNNER_TEMP/aligned.apk
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../FlickFinger-$VERSION.apk
+          fi
+          ls -la ../FlickFinger-$VERSION.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlickFinger-${{ env.VERSION }}
+          path: FlickFinger-${{ env.VERSION }}.apk
+
+      - name: Publish on the Releases page
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: FlickFinger ${{ env.VERSION }}
+          make_latest: true
+          body: |
+            להורדה: הקובץ FlickFinger-${{ env.VERSION }}.apk למטה. פותחים אותו בטלפון ומאשרים "התקנה ממקור לא ידוע".
+          files: FlickFinger-${{ env.VERSION }}.apk
