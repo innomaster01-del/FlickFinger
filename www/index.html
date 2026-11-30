@@ -130,6 +130,12 @@ bdi{white-space:nowrap}
 #modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(440px,100%);direction:ltr;margin:0 auto}
 #modes button{height:44px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:16px Anton,sans-serif;cursor:pointer}
 #modes button.on{background:var(--hi);color:var(--deep)}
+.ctrlsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(440px,100%);margin:8px auto 0;direction:rtl}
+.ctrlsw button{height:48px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.15 Rubik,sans-serif;cursor:pointer}
+.ctrlsw button small{display:block;font-weight:500;font-size:11px;opacity:.85}
+.ctrlsw button.on{background:var(--hi);color:var(--deep)}
+body.fmode #joy{display:none!important}
+body.fmode #thumbs .thumb:first-child{opacity:.35}
 #thumbs{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:520px;margin:22px auto 0;direction:ltr}
 .thumb{width:min(34vw,140px);aspect-ratio:1;border-radius:50%;border:3px dashed #fff;background:rgba(0,0,0,.22);position:relative;display:grid;place-items:center;font:700 14px Rubik;touch-action:none}
 .thumb svg{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);transform:rotate(-90deg);pointer-events:none}
@@ -213,6 +219,7 @@ bdi{white-space:nowrap}
   </div>
   <div style="width:100%">
     <div id="modes"></div>
+    <div class="ctrlsw only-touch" id="ctrlStart"></div>
     <div class="only-touch">
       <div id="thumbs">
         <div class="thumb" id="thL"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>אגודל שמאל</div>
@@ -238,6 +245,8 @@ bdi{white-space:nowrap}
   <h2>הגדרות</h2>
   <label class="sl">מוזיקה<input type="range" id="vmus" min="0" max="100"><output id="omus"></output></label>
   <label class="sl">סאונד<input type="range" id="vsfx" min="0" max="100"><output id="osfx"></output></label>
+  <div class="lab" style="opacity:1;font-size:15px;margin-top:14px" id="ctrlLab">מצב משחק</div>
+  <div class="ctrlsw" id="ctrlSet" style="margin:6px 0 4px"></div>
   <label class="tg">גרפיקה HD (ברירת מחדל)<input type="checkbox" id="hdOn"></label>
   <label class="tg">הילוך חוזר איטי אחרי טריק גדול<input type="checkbox" id="rOn"></label>
   <ul class="howto" id="howto"></ul>
@@ -1177,7 +1186,13 @@ function clearFeedSoon(ms = 1400) { clearTimeout(feedTO); feedTO = setTimeout(()
 let hintState = '';
 function setHint(s) {
   if (s === hintState) return; hintState = s;
-  const Ht = TOUCH ? {
+  const Ht = TOUCH && ctrlMode === 'finger' ? {
+    start: 'שימו <b>שתי אצבעות</b> על הקרש והוא נוסע',
+    ground: '<b>הרימו יחד</b> = קפיצה · <b>הצליפו</b> = טריק · <b>הזיזו לצד</b> = פנייה · <b>למטה</b> = בלימה',
+    air: '<b>עיגול</b> = ספין · <b>הצלפה</b> = טריק · <b>להחזיק</b> = גראב',
+    grind: 'הזיזו את האצבעות <b>לצדדים</b> לאיזון · <b>הרימו</b> = לקפוץ',
+    none: ''
+  } : TOUCH ? {
     start: 'אגודל שמאל: <b>גררו למעלה</b> כדי לנסוע',
     ground: '<b>זנב</b> = קפיצה · <b>זנב + הצלפה</b> לכל כיוון = טריק',
     air: '<b>עיגול</b> = ספין · <b>שתי אצבעות</b> = טריקים כפולים · <b>להחזיק</b> = גראב',
@@ -1293,6 +1308,7 @@ touchEl.addEventListener('pointerdown', e => {
   e.preventDefault(); AU.init();
   if (replay) { skipReplay(); return; }
   if (paused) return;
+  if (ctrlMode === 'finger') return fingerDown(e);
   try { touchEl.setPointerCapture(e.pointerId); } catch {}
   if (inPadArea(e.clientX, e.clientY) || (e.clientX > innerWidth * 0.55 && e.clientY > innerHeight * 0.35)) {
     if (pt) {
@@ -1322,6 +1338,7 @@ touchEl.addEventListener('pointerdown', e => {
 }, { passive: false });
 touchEl.addEventListener('pointermove', e => {
   e.preventDefault();
+  if (ctrlMode === 'finger') return fingerMove(e);
   if (joy && e.pointerId === joy.id) {
     let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy; const d = Math.hypot(dx, dy);
     if (d > JR) { dx *= JR / d; dy *= JR / d; }
@@ -1382,6 +1399,7 @@ function readTwo() {
   pt.decided = true; doTrick(type, 1);
 }
 const lift = e => {
+  if (ctrlMode === 'finger') return fingerUp(e);
   if (joy && e.pointerId === joy.id) { joy = null; knob.style.transform = ''; input.steer = 0; input.push = 0; joyEl.style.left = ''; joyEl.style.top = ''; joyEl.style.bottom = ''; }
   if (pt && pt.two && e.pointerId === pt.two.id) { if (!pt.decided) readTwo(); pt.decided = true; pt.two.gone = true; return; }
   if (pt && e.pointerId === pt.id) {
@@ -1395,8 +1413,92 @@ const lift = e => {
     pt = null; padZoneOn(null); $('#pdot').style.display = 'none'; $('#pdot2').style.display = 'none'; $('#spinRing').style.display = 'none'; input.grab = false; }
 };
 touchEl.addEventListener('pointerup', lift); touchEl.addEventListener('pointercancel', lift);
+/* ---------------- finger mode: two fingers on the board, like a real fingerboard ----------------
+   both fingers down = it rides · slide both sideways = turn · slide both down = brake
+   lift both together = ollie · flick a finger and lift = trick (same compass as classic) · two-finger flicks = scissor / split / pinch
+   in the air: circle = spin · hold still = grab */
+let ctrlMode = TOUCH ? store.get('ctrl', 'classic') : 'classic';
+const FM = { ptrs: new Map(), lifted: [], timer: 0, c0: null, steer: 0, circ: null };
+const fmCentroid = () => { let x = 0, y = 0; for (const p of FM.ptrs.values()) { x += p.x; y += p.y; } const n = FM.ptrs.size || 1; return { x: x / n, y: y / n }; };
+function fmDots() { const a = [...FM.ptrs.values()]; ['#pdot', '#pdot2'].forEach((s, i) => { const d = $(s); if (a[i]) { d.style.display = 'block'; d.style.left = a[i].x + 'px'; d.style.top = a[i].y + 'px'; } else d.style.display = 'none'; }); }
+function fingerDown(e) {
+  try { touchEl.setPointerCapture(e.pointerId); } catch {}
+  const now = performance.now();
+  FM.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: now, hist: [[now, e.clientX, e.clientY]], still: now, circling: false });
+  if (FM.ptrs.size >= 2 || !FM.c0) { FM.c0 = fmCentroid(); }
+  if (FM.ptrs.size === 1 && P.state === 'air') { const c = boardCenter(); FM.circ = { id: e.pointerId, ang: Math.atan2(e.clientY - c.y, e.clientX - c.x), acc: 0, cx: c.x, cy: c.y }; }
+  fmDots();
+}
+function boardCenter() { return { x: boardScr.x < 0 ? innerWidth / 2 : boardScr.x, y: boardScr.y < 0 ? innerHeight * 0.6 : boardScr.y }; }
+function fingerMove(e) {
+  const p = FM.ptrs.get(e.pointerId); if (!p) return;
+  const now = performance.now();
+  if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 3) p.still = now;
+  p.x = e.clientX; p.y = e.clientY; p.hist.push([now, p.x, p.y]); while (p.hist.length > 2 && now - p.hist[0][0] > 220) p.hist.shift();
+  const c = FM.circ;
+  if (c && c.id === e.pointerId && P.state === 'air') {
+    const a = Math.atan2(p.y - c.cy, p.x - c.cx); let d = a - c.ang; if (d > PI) d -= TAU; if (d < -PI) d += TAU; c.ang = a;
+    if (Math.hypot(p.x - c.cx, p.y - c.cy) > 24) c.acc += d;
+    if (!p.circling && Math.abs(c.acc) > 1.3) { p.circling = true; const sr = $('#spinRing'); sr.style.display = 'block'; sr.style.left = c.cx + 'px'; sr.style.top = c.cy + 'px'; }
+    if (p.circling) input.twist += d * 1.15;
+  }
+  fmDots();
+}
+function fingerUp(e) {
+  const p = FM.ptrs.get(e.pointerId); if (!p) return;
+  const now = performance.now(), h = p.hist.find(q => now - q[0] <= 170) || p.hist[0];
+  const dx = p.x - h[1], dy = p.y - h[2], dist = Math.hypot(dx, dy), dt = Math.max(16, now - h[0]);
+  FM.lifted.push({ flick: dist > 26 && dist / dt > 0.4, dx, dy, x: p.x, y: p.y, sx: h[1], sy: h[2], circling: p.circling, held: now - p.t0 });
+  FM.ptrs.delete(e.pointerId);
+  if (FM.circ && FM.circ.id === e.pointerId) { FM.circ = null; $('#spinRing').style.display = 'none'; }
+  if (!FM.ptrs.size) FM.c0 = null; else FM.c0 = fmCentroid();
+  clearTimeout(FM.timer);
+  if (!FM.ptrs.size) fmResolve(); else FM.timer = setTimeout(fmResolve, 110); // wait a moment for the other finger
+  fmDots();
+}
+function fmResolve() {
+  clearTimeout(FM.timer);
+  const L = FM.lifted; FM.lifted = [];
+  if (!L.length || L.some(f => f.circling) || paused || replay) return;
+  const fl = L.filter(f => f.flick).sort((a, b) => Math.hypot(b.dx, b.dy) - Math.hypot(a.dx, a.dy));
+  if (fl.length >= 2) {
+    const [a, b] = fl, gap0 = Math.hypot(a.sx - b.sx, a.sy - b.sy), gap = Math.hypot(a.x - b.x, a.y - b.y);
+    let type = null;
+    if (gap < gap0 - 30) type = 'pinch';
+    else if (Math.sign(a.dy) !== Math.sign(b.dy) && Math.abs(a.dy) > Math.abs(a.dx) && Math.abs(b.dy) > Math.abs(b.dx)) type = 'scissor';
+    else if (Math.sign(a.dx) !== Math.sign(b.dx) && gap > gap0 + 20) type = 'split';
+    if (type) return doTrick(type, 1);
+  }
+  if (fl.length) { const f = fl[0], k = Math.hypot(f.dx, f.dy); if (k > 90 && flickDir(f.dx, f.dy)[0] === 'shove') return doTrick('shove360', f.dx < 0 ? 1 : -1); return doTrick(...flickDir(f.dx, f.dy)); }
+  // no flick: lifting the fingers off together (or a quick tap) pops an ollie
+  if (!FM.ptrs.size && (L.length >= 2 || L[0].held < 260)) pop(false);
+}
+function fingerFrame() {
+  const n = FM.ptrs.size, now = performance.now();
+  if (P.state === 'air') { input.push = 0; input.steer = 0; input.grab = n >= 1 && ![...FM.ptrs.values()].some(p => p.circling) && [...FM.ptrs.values()].every(p => now - p.still > 140 && now - p.t0 > 140); return; }
+  input.grab = false;
+  if (!n || !FM.c0) { input.push = 0; FM.steer *= 0.85; input.steer = P.state === 'grind' ? 0 : FM.steer; return; }
+  const c = fmCentroid(), dx = c.x - FM.c0.x, dy = c.y - FM.c0.y;
+  const fast = [...FM.ptrs.values()].some(p => p.hist.length > 1 && Math.hypot(p.x - p.hist[0][1], p.y - p.hist[0][2]) / Math.max(16, now - p.hist[0][0]) > 0.4);
+  if (!fast) FM.steer = clamp(dx / 55, -1, 1);              // a flick in progress doesn't jerk the steering
+  input.steer = FM.steer;
+  input.push = n >= 2 ? (dy > 45 && !fast ? -1 : 0.8) : 0;    // two fingers ride, one finger coasts, slide down brakes
+}
+function setCtrl(m) {
+  ctrlMode = TOUCH ? m : 'classic'; store.set('ctrl', ctrlMode);
+  document.body.classList.toggle('fmode', ctrlMode === 'finger');
+  FM.ptrs.clear(); FM.lifted = []; FM.c0 = null; pt = null; joy = null; input.push = input.steer = 0; input.grab = false;
+  document.querySelectorAll('.ctrlsw button').forEach(b => b.classList.toggle('on', b.dataset.c === ctrlMode));
+  const h = hintState; hintState = ''; setHint(h || 'start'); renderHowto(); resize();
+}
+{
+  const html = `<button data-c="classic">קלאסי<small>ג'ויסטיק + טריקים על הכלי</small></button><button data-c="finger">אצבעות<small>שתי אצבעות על הקרש, מצלמה קרובה</small></button>`;
+  for (const id of ['#ctrlStart', '#ctrlSet']) { const el = $(id); el.innerHTML = html; el.querySelectorAll('button').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); setCtrl(b.dataset.c); b.blur(); })); }
+  if (!TOUCH) { $('#ctrlSet').style.display = 'none'; $('#ctrlLab').style.display = 'none'; }
+}
 function showDot(x, y, second) { const d = $(second ? '#pdot2' : '#pdot'); d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px'; }
 function readTouch() {
+  if (ctrlMode === 'finger') return fingerFrame();
   if (!pt) return;
   if (pt.two) { input.grab = false; return; }
   const now = performance.now(), held = now - pt.t0, moved = Math.hypot(pt.x - pt.x0, pt.y - pt.y0);
@@ -1768,11 +1870,12 @@ function sync(dt, t) {
   blob.scale.set(s * (mode === 'bmx' || mode === 'scooter' ? 0.42 : 0.6), s, 1); blob.rotation.z = -P.yaw;
   // camera
   const [cd, chh] = T.cam, portrait = innerHeight > innerWidth;
-  const dist = cd * (portrait ? 1.15 : 1) + Math.min(P.speed, 14) * 0.03, side = P.state === 'grind' ? 0.75 : 0;
-  const tgt = new THREE.Vector3(P.x - fx * dist + fz * side, Math.max(P.y, gh) + chh + (P.state === 'air' ? 0.4 : P.state === 'grind' ? 0.35 : 0), P.z - fz * dist - fx * side);
+  const fmc = TOUCH && ctrlMode === 'finger';
+  const dist = fmc ? cd * 0.42 + Math.min(P.speed, 14) * 0.012 : cd * (portrait ? 1.15 : 1) + Math.min(P.speed, 14) * 0.03, side = P.state === 'grind' ? (fmc ? 0.3 : 0.75) : 0;
+  const tgt = new THREE.Vector3(P.x - fx * dist + fz * side, Math.max(P.y, gh) + (fmc ? chh * 0.72 : chh) + (P.state === 'air' ? (fmc ? 0.15 : 0.4) : P.state === 'grind' ? (fmc ? 0.12 : 0.35) : 0), P.z - fz * dist - fx * side);
   const cg = H(tgt.x, tgt.z); if (tgt.y < cg + 0.5) tgt.y = cg + 0.5;
   camPos.lerp(tgt, 1 - Math.exp(-(P.state === 'air' ? 3.5 : 6) * dt));
-  camLook.lerp(new THREE.Vector3(P.x + fx * 1.4, P.y + 0.35, P.z + fz * 1.4), 1 - Math.exp(-10 * dt));
+  { const la = fmc ? cd * 0.28 : 1.4, ly = fmc ? 0.02 + chh * 0.08 : 0.35; camLook.lerp(new THREE.Vector3(P.x + fx * la, P.y + ly, P.z + fz * la), 1 - Math.exp(-10 * dt)); }
   camera.position.copy(camPos); camera.lookAt(camLook);
   if (window.__fp && __fp.cam) { const c = __fp.cam; camera.position.set(P.x + c[0], P.y + c[1], P.z + c[2]); camera.lookAt(P.x, P.y + c[3], P.z); }
   _v3.copy(vehicle.position); _v3.y += mode === 'bmx' ? 0.45 : mode === 'scooter' ? 0.2 : 0.08; _v3.project(camera);
@@ -1884,7 +1987,7 @@ function skipReplay() { if (!replay) return; if (replay.phase === 'play') startS
 function resize() {
   const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false);
   renderer.setPixelRatio(prCap); if (composer) { composer.setPixelRatio(prCap); composer.setSize(w, h); }
-  camera.aspect = w / h; camera.fov = w < h ? 64 : 52; camera.updateProjectionMatrix(); layoutHint();
+  camera.aspect = w / h; camera.fov = w < h ? (TOUCH && ctrlMode === 'finger' ? 70 : 64) : 52; camera.updateProjectionMatrix(); layoutHint();
 }
 addEventListener('resize', resize); resize();
 document.addEventListener('visibilitychange', () => { if (document.hidden && AU.ctx) AU.ctx.suspend(); else if (AU.ctx && started) AU.ctx.resume(); });
@@ -1917,6 +2020,7 @@ function frame(now) {
   composer ? composer.render() : renderer.render(scene, camera);
 }
 setMode(mode);
+setCtrl(ctrlMode);
 if (location.hash === '#dev') window.__fp = { P, setMode, pop, doTrick, input, startGame, MODES, REC, H, vehicle, get model() { return model; }, get replay() { return replay; }, skipReplay };
 requestAnimationFrame(frame);
 if (PLUG) {
