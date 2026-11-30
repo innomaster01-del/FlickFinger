@@ -136,7 +136,7 @@ bdi{white-space:nowrap}
 .ctrlsw button.on{background:var(--hi);color:var(--deep)}
 body.fmode #joy{display:none!important}
 body.en .ov,body.en #hint,body.en #toast,body.en #keys,body.en #joy span,body.en #replay small,body.en .ctrlsw,body.en .goal,body.en #startTxt{direction:ltr}
-body.he #feed{direction:rtl}
+body.he #feed,body.he #tabs,body.he #modes{direction:rtl}
 body.fmode #thumbs .thumb:first-child{opacity:.35}
 #thumbs{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:520px;margin:22px auto 0;direction:ltr}
 .thumb{width:min(34vw,140px);aspect-ratio:1;border-radius:50%;border:3px dashed #fff;background:rgba(0,0,0,.22);position:relative;display:grid;place-items:center;font:700 14px Rubik;touch-action:none}
@@ -1600,7 +1600,7 @@ function setCtrl(m) {
   ctrlMode = TOUCH ? m : 'classic'; store.set('ctrl', ctrlMode);
   document.body.classList.toggle('fmode', ctrlMode === 'finger');
   FM.ptrs.clear(); FM.lifted = []; FM.c0 = null; pt = null; joy = null; input.push = input.steer = 0; input.grab = false;
-  document.querySelectorAll('.ctrlsw button').forEach(b => b.classList.toggle('on', b.dataset.c === ctrlMode));
+  document.querySelectorAll('.ctrlsw button[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === ctrlMode));
   const h = hintState; hintState = ''; setHint(h || 'start'); renderHowto(); resize();
 }
 {
