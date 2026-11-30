@@ -1870,12 +1870,13 @@ function sync(dt, t) {
   blob.scale.set(s * (mode === 'bmx' || mode === 'scooter' ? 0.42 : 0.6), s, 1); blob.rotation.z = -P.yaw;
   // camera
   const [cd, chh] = T.cam, portrait = innerHeight > innerWidth;
-  const fmc = TOUCH && ctrlMode === 'finger';
-  const dist = fmc ? cd * 0.42 + Math.min(P.speed, 14) * 0.012 : cd * (portrait ? 1.15 : 1) + Math.min(P.speed, 14) * 0.03, side = P.state === 'grind' ? (fmc ? 0.3 : 0.75) : 0;
-  const tgt = new THREE.Vector3(P.x - fx * dist + fz * side, Math.max(P.y, gh) + (fmc ? chh * 0.72 : chh) + (P.state === 'air' ? (fmc ? 0.15 : 0.4) : P.state === 'grind' ? (fmc ? 0.12 : 0.35) : 0), P.z - fz * dist - fx * side);
-  const cg = H(tgt.x, tgt.z); if (tgt.y < cg + 0.5) tgt.y = cg + 0.5;
+  // finger mode: a close fingerboard view, the board big in the lower half of the screen where the fingers rest
+  const fmc = TOUCH && ctrlMode === 'finger', FC = FCAM[mode];
+  const dist = fmc ? FC[0] + Math.min(P.speed, 14) * 0.01 : cd * (portrait ? 1.15 : 1) + Math.min(P.speed, 14) * 0.03, side = P.state === 'grind' ? (fmc ? 0.2 : 0.75) : 0;
+  const tgt = new THREE.Vector3(P.x - fx * dist + fz * side, Math.max(P.y, gh) + (fmc ? FC[1] : chh) + (P.state === 'air' ? (fmc ? 0.12 : 0.4) : P.state === 'grind' ? (fmc ? 0.08 : 0.35) : 0), P.z - fz * dist - fx * side);
+  const cg = H(tgt.x, tgt.z), minH = fmc ? FC[1] * 0.6 : 0.5; if (tgt.y < cg + minH) tgt.y = cg + minH;
   camPos.lerp(tgt, 1 - Math.exp(-(P.state === 'air' ? 3.5 : 6) * dt));
-  { const la = fmc ? cd * 0.28 : 1.4, ly = fmc ? 0.02 + chh * 0.08 : 0.35; camLook.lerp(new THREE.Vector3(P.x + fx * la, P.y + ly, P.z + fz * la), 1 - Math.exp(-10 * dt)); }
+  { const la = fmc ? FC[2] : 1.4, ly = fmc ? FC[3] : 0.35; camLook.lerp(new THREE.Vector3(P.x + fx * la, P.y + ly, P.z + fz * la), 1 - Math.exp(-10 * dt)); }
   camera.position.copy(camPos); camera.lookAt(camLook);
   if (window.__fp && __fp.cam) { const c = __fp.cam; camera.position.set(P.x + c[0], P.y + c[1], P.z + c[2]); camera.lookAt(P.x, P.y + c[3], P.z); }
   _v3.copy(vehicle.position); _v3.y += mode === 'bmx' ? 0.45 : mode === 'scooter' ? 0.2 : 0.08; _v3.project(camera);
@@ -1921,6 +1922,8 @@ function frameAt(tt) {
   const F = replay.frames; let i = 0; while (i < F.length - 2 && F[i + 1].t < tt) i++;
   const a = F[i], b = F[i + 1] || a; return [a, b, b.t > a.t ? clamp((tt - a.t) / (b.t - a.t), 0, 1) : 0];
 }
+// finger-mode camera per discipline: [distance behind, height, look-ahead, look height]
+const FCAM = { skate: [0.42, 0.36, 0.5, 0], inline: [0.55, 0.48, 0.45, 0.1], scooter: [0.95, 0.8, 0.6, 0.2], bmx: [1.25, 1.0, 0.7, 0.3] };
 const RDIST = { skate: 1.2, inline: 1.45, scooter: 1.9, bmx: 2.3 };
 function updateReplay(rawDt) {
   const R = replay;
