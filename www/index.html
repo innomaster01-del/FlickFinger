@@ -1923,7 +1923,7 @@ function frameAt(tt) {
   const a = F[i], b = F[i + 1] || a; return [a, b, b.t > a.t ? clamp((tt - a.t) / (b.t - a.t), 0, 1) : 0];
 }
 // finger-mode camera per discipline: [distance behind, height, look-ahead, look height]
-const FCAM = { skate: [0.42, 0.36, 0.5, 0], inline: [0.55, 0.48, 0.45, 0.1], scooter: [0.95, 0.8, 0.6, 0.2], bmx: [1.25, 1.0, 0.7, 0.3] };
+const FCAM = { skate: [0.5, 0.4, 0.55, 0], inline: [0.55, 0.48, 0.45, 0.1], scooter: [0.95, 0.8, 0.6, 0.2], bmx: [1.25, 1.0, 0.7, 0.3] };
 const RDIST = { skate: 1.2, inline: 1.45, scooter: 1.9, bmx: 2.3 };
 function updateReplay(rawDt) {
   const R = replay;
