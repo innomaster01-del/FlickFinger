@@ -1,10 +1,9 @@
 name: Play in the browser (GitHub Pages)
 
 # Publishes www/ so the game can also be played from a link.
-# One-time setup: Settings → Pages → Source: "GitHub Actions".
+# One-time setup: Settings → Pages → Source: "GitHub Actions", then run this workflow once from the Actions tab.
+# It runs by hand only, so the APK builds are never shown next to a red Pages run.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

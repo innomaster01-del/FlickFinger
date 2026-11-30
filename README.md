@@ -60,4 +60,4 @@ base64 -w0 flickfinger.jks    # ב-Mac: base64 -i flickfinger.jks
 
 ## לשחק מהדפדפן
 
-**Settings → Pages → Source: GitHub Actions**, ואחרי הבנייה הבאה המשחק זמין בכתובת ה-Pages של הריפו.
+פעם אחת: **Settings → Pages → Source: GitHub Actions**, ואז **Actions → Play in the browser → Run workflow**. המשחק יהיה זמין בכתובת `https://innomaster01-del.github.io/FlickFinger/`.
