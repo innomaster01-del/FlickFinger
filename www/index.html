@@ -1510,7 +1510,7 @@ function startTrick(type, s) {
   P.trick = { type, s, t: 0, def }; AU.whoosh(); buzz(8);
   // a finger gesture takes a moment to read: early in a jump, give the board just enough float to finish the trick
   if (P.airT < 0.4) {
-    const need = def.d * CATCH + 0.04, dh = Math.max(0, P.y - H(P.x, P.z));
+    const need = def.d * CATCH + 0.08, dh = Math.max(0, P.y - H(P.x, P.z));
     const tLand = (P.vy + Math.sqrt(Math.max(0, P.vy * P.vy + 2 * G * dh))) / G;
     if (tLand < need) { const vNeed = (G * need) / 2 - dh / need; P.vy = Math.min(Math.max(P.vy, vNeed), P.vy + 2.6); }
   }
