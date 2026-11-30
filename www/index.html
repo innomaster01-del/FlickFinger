@@ -29,28 +29,28 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--c);color:#fff;to
 #touch{position:fixed;inset:0;touch-action:none}
 .hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 12px);direction:ltr}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.logo{font-family:Anton,sans-serif;font-size:20px;font-style:italic;text-shadow:0 2px 0 var(--deep)}
+.logo{font-family:Anton,Rubik,sans-serif;font-size:20px;font-style:italic;text-shadow:0 2px 0 var(--deep)}
 .logo b{color:var(--hi);font-weight:400}
 .letters{display:flex;gap:4px}
-.letters span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:14px Anton,sans-serif;background:rgba(0,0,0,.22);color:rgba(255,255,255,.45);transition:.3s}
+.letters span{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:14px Anton,Rubik,sans-serif;background:rgba(0,0,0,.22);color:rgba(255,255,255,.45);transition:.3s}
 .letters span.on{background:var(--hi);color:var(--deep);transform:scale(1.12)}
 .btn{pointer-events:auto;border:0;background:rgba(0,0,0,.25);color:#fff;border-radius:999px;min-width:44px;height:44px;display:grid;place-items:center;cursor:pointer;font:700 15px Rubik,sans-serif}
 .btn:focus-visible,.tabs button:focus-visible,.cta:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tabs{pointer-events:auto;margin-top:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.22);border-radius:14px;padding:4px;max-width:560px}
-.tabs button{border:0;background:none;color:#fff;font:15px Anton,sans-serif;letter-spacing:.04em;height:38px;border-radius:10px;cursor:pointer}
+.tabs button{border:0;background:none;color:#fff;font:15px Anton,Rubik,sans-serif;letter-spacing:.04em;height:38px;border-radius:10px;cursor:pointer}
 .tabs button.on{background:var(--hi);color:var(--deep)}
 .row2{display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px}
-.mode-name{font:30px/1 Anton,sans-serif;text-shadow:0 3px 0 var(--deep)}
+.mode-name{font:30px/1 Anton,Rubik,sans-serif;text-shadow:0 3px 0 var(--deep)}
 .lab{font:700 12px Rubik,sans-serif;opacity:.8;letter-spacing:.06em;margin-top:6px}
-.big{font:34px/1 Anton,sans-serif;text-shadow:0 3px 0 var(--deep)}
+.big{font:34px/1 Anton,Rubik,sans-serif;text-shadow:0 3px 0 var(--deep)}
 .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
 .pill{pointer-events:auto;border:0;cursor:pointer;background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:0 14px;height:36px;font:700 14px Rubik,sans-serif;display:flex;gap:6px;align-items:center}
 .pill b{color:var(--hi)}
 .score{color:var(--hi)}
 #feed{position:fixed;left:0;right:0;top:31%;text-align:center;pointer-events:none;padding:0 16px}
-#tricks{font:clamp(22px,7vw,40px)/1.05 Anton,sans-serif;text-shadow:0 3px 0 var(--deep),0 0 24px rgba(0,0,0,.25);text-wrap:balance}
-#pts{font:clamp(18px,5vw,26px) Anton,sans-serif;color:var(--hi);text-shadow:0 2px 0 var(--deep);margin-top:4px}
-#flash{font:clamp(40px,13vw,72px)/1 Anton,sans-serif;font-style:italic;margin-top:6px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+#tricks{font:clamp(22px,7vw,40px)/1.05 Anton,Rubik,sans-serif;text-shadow:0 3px 0 var(--deep),0 0 24px rgba(0,0,0,.25);text-wrap:balance}
+#pts{font:clamp(18px,5vw,26px) Anton,Rubik,sans-serif;color:var(--hi);text-shadow:0 2px 0 var(--deep);margin-top:4px}
+#flash{font:clamp(40px,13vw,72px)/1 Anton,Rubik,sans-serif;font-style:italic;margin-top:6px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
 #flash.show{opacity:1;transform:scale(1)}
 #flash.bail{color:#111;text-shadow:0 3px 0 #fff}
 #flash.perfect{color:var(--hi);text-shadow:0 4px 0 var(--deep)}
@@ -73,12 +73,12 @@ body.touch .only-touch,body.desk .only-desk{display:block}
 #spinRing{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px dashed rgba(255,255,255,.7);pointer-events:none;display:none}
 /* ---- desktop controls ---- */
 #keys{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:18px;direction:rtl;font:500 13px/1.7 Rubik;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px;pointer-events:none}
-#keys kbd{font:13px Anton,sans-serif;background:#fff;color:var(--deep);border-radius:5px;padding:0 6px;margin:0 2px;display:inline-block;min-width:20px;text-align:center}
+#keys kbd{font:13px Anton,Rubik,sans-serif;background:#fff;color:var(--deep);border-radius:5px;padding:0 6px;margin:0 2px;display:inline-block;min-width:20px;text-align:center}
 #dbtns{position:fixed;right:22px;bottom:22px;width:210px;height:200px}
-#dbtns button{position:absolute;border:0;border-radius:50%;background:rgba(0,0,0,.28);color:#fff;font:22px Anton,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
+#dbtns button{position:absolute;border:0;border-radius:50%;background:rgba(0,0,0,.28);color:#fff;font:22px Anton,Rubik,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
 #dbtns button:active,#dbtns button.hit{background:var(--hi);color:var(--deep)}
 #dbtns button small{display:block;font:11px Rubik;opacity:.85;margin-top:-2px}
-#replay{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,.55);border-radius:14px;padding:8px 16px;font:22px Anton,sans-serif;letter-spacing:.06em;pointer-events:none;text-align:center;z-index:3}
+#replay{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);display:none;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:rgba(0,0,0,.55);border-radius:14px;padding:8px 16px;font:22px Anton,Rubik,sans-serif;letter-spacing:.06em;pointer-events:none;text-align:center;z-index:3}
 #replay.show{display:flex}
 #replay i{width:12px;height:12px;border-radius:50%;background:#ff2d2d;animation:rec 1s infinite}
 #replay b{color:var(--hi);font-weight:400}
@@ -108,7 +108,7 @@ bdi{white-space:nowrap}
 .g-rail i{left:25px;top:25px;animation:sway 1.6s ease-in-out infinite}
 .g-tap i{left:25px;top:25px;animation:tap 1.2s ease-in-out infinite}
 .g-tap:after{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid #fff;opacity:.6}
-.g-key{display:grid;place-items:center;font:20px Anton,sans-serif}
+.g-key{display:grid;place-items:center;font:20px Anton,Rubik,sans-serif}
 @keyframes tapS{0%,100%{transform:scale(1)}40%{transform:scale(.55)}}
 @keyframes twist{to{transform:rotate(360deg)}}
 @keyframes sway{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
@@ -118,23 +118,25 @@ bdi{white-space:nowrap}
 .ghost{background:rgba(0,0,0,.25);color:#fff;box-shadow:none}
 .sl{display:grid;grid-template-columns:70px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:14px 0;font:700 15px Rubik}
 .sl input{width:100%;accent-color:var(--hi);height:28px}
-.sl output{text-align:left;font:18px Anton,sans-serif;direction:ltr}
+.sl output{text-align:left;font:18px Anton,Rubik,sans-serif;direction:ltr}
 .howto{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px;font-size:14px}
 .howto li{background:rgba(0,0,0,.18);border-radius:12px;padding:8px 12px}
 .howto b{color:var(--hi)}
 /* start */
 #start{background:var(--c);flex-direction:column;justify-content:space-between;text-align:center}
-#start .t{font:clamp(54px,18vw,104px)/.9 Anton,sans-serif;font-style:italic;text-shadow:0 6px 0 var(--deep);direction:ltr;margin-top:3vh}
+#start .t{font:clamp(54px,18vw,104px)/.9 Anton,Rubik,sans-serif;font-style:italic;text-shadow:0 6px 0 var(--deep);direction:ltr;margin-top:3vh}
 #start .t b{color:var(--hi);font-weight:400;display:block}
 #start .sub{font:500 16px/1.4 Rubik;opacity:.95;margin-top:10px}
 #modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:min(440px,100%);direction:ltr;margin:0 auto}
-#modes button{height:44px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:16px Anton,sans-serif;cursor:pointer}
+#modes button{height:44px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:16px Anton,Rubik,sans-serif;cursor:pointer}
 #modes button.on{background:var(--hi);color:var(--deep)}
 .ctrlsw{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(440px,100%);margin:8px auto 0;direction:rtl}
 .ctrlsw button{height:48px;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font:700 15px/1.15 Rubik,sans-serif;cursor:pointer}
 .ctrlsw button small{display:block;font-weight:500;font-size:11px;opacity:.85}
 .ctrlsw button.on{background:var(--hi);color:var(--deep)}
 body.fmode #joy{display:none!important}
+body.en .ov,body.en #hint,body.en #toast,body.en #keys,body.en #joy span,body.en #replay small,body.en .ctrlsw,body.en .goal,body.en #startTxt{direction:ltr}
+body.he #feed{direction:rtl}
 body.fmode #thumbs .thumb:first-child{opacity:.35}
 #thumbs{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:520px;margin:22px auto 0;direction:ltr}
 .thumb{width:min(34vw,140px);aspect-ratio:1;border-radius:50%;border:3px dashed #fff;background:rgba(0,0,0,.22);position:relative;display:grid;place-items:center;font:700 14px Rubik;touch-action:none}
@@ -146,7 +148,7 @@ body.fmode #thumbs .thumb:first-child{opacity:.35}
 #goBtn{max-width:320px;margin:20px auto 0}
 #loader{position:fixed;inset:0;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9;transition:opacity .5s}
 #loader img{width:min(42vw,200px);border-radius:22%;box-shadow:0 10px 0 var(--deep);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
-#loader .nm{font:clamp(40px,12vw,72px)/1 Anton,sans-serif;font-style:italic;text-shadow:0 5px 0 var(--deep);direction:ltr;animation:rise .6s .25s both}
+#loader .nm{font:clamp(40px,12vw,72px)/1 Anton,Rubik,sans-serif;font-style:italic;text-shadow:0 5px 0 var(--deep);direction:ltr;animation:rise .6s .25s both}
 #loader .nm b{color:var(--hi);font-weight:400}
 #loader .bar{width:min(50vw,220px);height:6px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden;animation:rise .4s .45s both}
 #loader .bar i{display:block;height:100%;width:40%;background:var(--hi);border-radius:3px;animation:load 1s ease-in-out infinite}
@@ -170,18 +172,18 @@ body.fmode #thumbs .thumb:first-child{opacity:.35}
   <div class="top">
     <div class="logo">FLICK<b>FINGER</b></div>
     <div class="letters" id="letters"></div>
-    <button class="btn" id="gear" aria-label="הגדרות"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="btn" id="gear" aria-label="Settings" data-ta="settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div class="tabs" id="tabs"></div>
   <div class="row2">
     <div>
       <div class="mode-name" id="mname">SKATEBOARD</div>
-      <div class="lab">KM/H</div>
+      <div class="lab" data-t="kmh"></div>
       <div class="big" id="spd">0</div>
     </div>
     <div class="right">
-      <button class="pill" id="goalsBtn">יעדים <b id="gcount">0/4</b></button>
-      <div class="lab">SCORE</div>
+      <button class="pill" id="goalsBtn"><span data-t="goals"></span> <b id="gcount">0/4</b></button>
+      <div class="lab" data-t="score"></div>
       <div class="big score" id="score">0</div>
     </div>
   </div>
@@ -192,17 +194,13 @@ body.fmode #thumbs .thumb:first-child{opacity:.35}
 <div id="hint"></div>
 
 <!-- phone: left thumb joystick, right thumb trick board -->
-<div id="joy" class="only-touch"><span>נסיעה</span><i></i></div>
+<div id="joy" class="only-touch"><span data-t="drive"></span><i></i></div>
 <div id="pdot"></div><div id="pdot2"></div><div id="spinRing"></div>
 
 <!-- desktop: keys like an arcade cabinet -->
-<div id="keys" class="only-desk">
-  <div><span dir="ltr"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> / חיצים: נסיעה</div>
-  <div><span dir="ltr"><kbd>SPACE</kbd></span> קפיצה · <span dir="ltr"><kbd>1</kbd>–<kbd>0</kbd></span> טריקים</div>
-  <div><span dir="ltr"><kbd>Q</kbd><kbd>E</kbd></span> ספין · <span dir="ltr"><kbd>F</kbd></span> גראב (להחזיק)</div>
-</div>
+<div id="keys" class="only-desk" data-t="keys"></div>
 <div id="dbtns" class="only-desk">
-  <button data-k="jump" style="right:0;bottom:0;width:96px;height:96px;font-size:26px">JUMP</button>
+  <button data-k="jump" style="right:0;bottom:0;width:96px;height:96px;font-size:26px" data-t="jump"></button>
   <button data-k="1" style="right:118px;bottom:2px;width:58px;height:58px">1</button>
   <button data-k="2" style="right:124px;bottom:72px;width:58px;height:58px">2</button>
   <button data-k="3" style="right:72px;bottom:120px;width:58px;height:58px">3</button>
@@ -215,48 +213,53 @@ body.fmode #thumbs .thumb:first-child{opacity:.35}
 <div class="ov show" id="start">
   <div>
     <img class="applogo" src="logo.svg" alt=""><div class="t">FLICK<b>FINGER</b></div>
-    <div class="sub">פארק אקסטרים: סקייט, רולר, קורקינט ו-BMX</div>
+    <div class="sub" data-t="sub"></div>
   </div>
   <div style="width:100%">
     <div id="modes"></div>
     <div class="ctrlsw only-touch" id="ctrlStart"></div>
+    <div class="ctrlsw" id="langStart" style="grid-template-columns:1fr 1fr;width:min(240px,100%)"></div>
     <div class="only-touch">
       <div id="thumbs">
-        <div class="thumb" id="thL"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>אגודל שמאל</div>
-        <div class="thumb" id="thR"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>אגודל ימין</div>
+        <div class="thumb" id="thL"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg><span data-t="thL"></span></div>
+        <div class="thumb" id="thR"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg><span data-t="thR"></span></div>
       </div>
-      <div id="startTxt">שימו אגודל בכל עיגול והחזיקו<small>שמאל = נסיעה · הטריקים = ישר על הכלי</small></div>
+      <div id="startTxt" data-t="startTxt"></div>
     </div>
     <div class="only-desk">
-      <button class="cta" id="goBtn">יאללה, לרכוב <span style="opacity:.7">(SPACE)</span></button>
+      <button class="cta" id="goBtn" data-t="goBtn"></button>
     </div>
   </div>
   <div></div>
 </div>
 
 <div class="ov" id="goals"><div class="card">
-  <h2 id="gtitle">היעדים</h2>
-  <p>ארבעה יעדים בכל ענף. ככה עושים כל אחד:</p>
+  <h2 id="gtitle"></h2>
+  <p data-t="goalsP"></p>
   <div id="glist"></div>
-  <button class="cta" id="gclose">יאללה, לרכוב</button>
+  <button class="cta" id="gclose" data-t="ride"></button>
 </div></div>
 
 <div class="ov" id="settings"><div class="card">
-  <h2>הגדרות</h2>
-  <label class="sl">מוזיקה<input type="range" id="vmus" min="0" max="100"><output id="omus"></output></label>
-  <label class="sl">סאונד<input type="range" id="vsfx" min="0" max="100"><output id="osfx"></output></label>
-  <div class="lab" style="opacity:1;font-size:15px;margin-top:14px" id="ctrlLab">מצב משחק</div>
+  <h2 data-t="settings"></h2>
+  <div class="ctrlsw" id="langSet" style="margin:6px 0 10px"></div>
+  <label class="sl"><span data-t="music"></span><input type="range" id="vmus" min="0" max="100"><output id="omus"></output></label>
+  <label class="sl"><span data-t="sound"></span><input type="range" id="vsfx" min="0" max="100"><output id="osfx"></output></label>
+  <div class="lab" style="opacity:1;font-size:15px;margin-top:14px" id="ctrlLab" data-t="ctrlLab"></div>
   <div class="ctrlsw" id="ctrlSet" style="margin:6px 0 4px"></div>
-  <label class="tg">גרפיקה HD (ברירת מחדל)<input type="checkbox" id="hdOn"></label>
-  <label class="tg">הילוך חוזר איטי אחרי טריק גדול<input type="checkbox" id="rOn"></label>
+  <label class="tg"><span data-t="hd"></span><input type="checkbox" id="hdOn"></label>
+  <label class="tg"><span data-t="replayOpt"></span><input type="checkbox" id="rOn"></label>
   <ul class="howto" id="howto"></ul>
-  <button class="cta ghost" id="respawn">חזרה לנקודת ההתחלה</button>
-  <button class="cta ghost" id="reset">איפוס כל ההתקדמות</button>
-  <button class="cta" id="sclose">סגור</button>
+  <button class="cta ghost" id="respawn" data-t="respawn"></button>
+  <button class="cta ghost" id="reset" data-t="reset"></button>
+  <button class="cta" id="sclose" data-t="close"></button>
 </div></div>
 
-<div id="loader"><img src="logo.svg" alt=""><div class="nm">FLICK<b>FINGER</b></div><div class="bar"><i></i></div><div class="err" id="loadErr">המשחק לא הצליח לעלות. סגרו ופתחו שוב את האפליקציה.</div></div>
-<script>setTimeout(function(){ if (!window.__ffReady) { var e = document.getElementById('loadErr'); if (e) e.style.display = 'block'; } }, 12000);</script>
+<div id="loader"><img src="logo.svg" alt=""><div class="nm">FLICK<b>FINGER</b></div><div class="bar"><i></i></div><div class="err" id="loadErr"></div></div>
+<script>(function(){ var en = false; try { en = JSON.parse(localStorage.getItem('flick:lang')) === 'en'; } catch (e) {}
+document.body.classList.add(en ? 'en' : 'he'); document.documentElement.lang = en ? 'en' : 'he';
+document.getElementById('loadErr').textContent = en ? 'The game could not start. Close the app and open it again.' : 'המשחק לא הצליח לעלות. סגרו ופתחו שוב את האפליקציה.';
+setTimeout(function(){ if (!window.__ffReady) document.getElementById('loadErr').style.display = 'block'; }, 12000); })();</script>
 
 <script type="module">
 import * as THREE from 'three';
@@ -268,7 +271,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 {
 const $ = s => document.querySelector(s);
-try { await Promise.race([document.fonts.load('120px Anton'), new Promise(r => setTimeout(r, 1500))]); } catch {}
+try { await Promise.race([Promise.all([document.fonts.load('120px Anton'), document.fonts.load('900 120px Rubik', 'אב'), document.fonts.load('700 16px Rubik', 'אב')]), new Promise(r => setTimeout(r, 1500))]); } catch {}
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const TAU = Math.PI * 2;
 const ease = t => { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
@@ -276,6 +279,53 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('flick:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('flick:' + k, JSON.stringify(v)); } catch {} }
 };
+/* ---------------- language: the whole game in Hebrew or in English ---------------- */
+const LANG = store.get('lang', 'he') === 'en' ? 'en' : 'he', HE = LANG === 'he';
+const TX = HE ? {
+  jump: 'קפיצה', settings: 'הגדרות', goals: 'יעדים', kmh: 'קמ"ש', score: 'ניקוד', drive: 'נסיעה',
+  keys: '<div><span dir="ltr"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> / חיצים: נסיעה</div><div><span dir="ltr"><kbd>רווח</kbd></span> קפיצה · <span dir="ltr"><kbd>1</kbd>–<kbd>0</kbd></span> טריקים</div><div><span dir="ltr"><kbd>Q</kbd><kbd>E</kbd></span> ספין · <span dir="ltr"><kbd>F</kbd></span> גראב (להחזיק)</div>',
+  sub: 'פארק אקסטרים: סקייטבורד, רולר, קורקינט ואופניים', thL: 'אגודל שמאל', thR: 'אגודל ימין',
+  startTxt: 'שימו אגודל בכל עיגול והחזיקו<small>שמאל = נסיעה · הטריקים = ישר על הכלי</small>',
+  goBtn: 'יאללה, לרכוב <span style="opacity:.7">(רווח)</span>', ride: 'יאללה, לרכוב', goalsP: 'ארבעה יעדים בכל ענף. ככה עושים כל אחד:',
+  music: 'מוזיקה', sound: 'סאונד', ctrlLab: 'מצב משחק', hd: 'גרפיקה באיכות גבוהה', replayOpt: 'הילוך חוזר איטי אחרי טריק גדול',
+  respawn: 'חזרה לנקודת ההתחלה', reset: 'איפוס כל ההתקדמות', close: 'סגור',
+  classic: 'קלאסי<small>ג׳ויסטיק + טריקים על הכלי</small>', finger: 'אצבעות<small>שתי אצבעות על הקרש, מצלמה קרובה</small>',
+  noWebgl: 'הדפדפן הזה לא תומך בתלת־ממד', goalsTitle: 'היעדים', goalDone: '✓ יעד הושלם: ', allGoals: m => `כל היעדים ב${m}! נסו ענף אחר`,
+  resetDone: 'ההתקדמות אופסה', notDone: 'הטריק לא נגמר', crooked: 'נחיתה עקומה', snapped: 'הקרש נשבר! קרש חדש בדרך', balance: 'איבדתם איזון',
+  letter: (l, n) => `אות ${l} · ${n}/5`, replay: 'הילוך חוזר', skip: 'הקישו לדלג', strobe: 'רצף תנועה', cont: 'הקישו להמשיך', lowRes: 'הורדנו קצת רזולוציה כדי שהמשחק ירוץ חלק',
+  perfect: 'מושלם!', clean: 'נקי!', bail: 'נפילה!', snap: 'נשבר!', newDeck: 'קרש חדש', long: 'ארוכה',
+  tabs: { skate: 'סקייט', inline: 'רולר', scooter: 'קורקינט', bmx: 'אופניים' },
+  names: { skate: 'סקייטבורד', inline: 'רולרבליידס', scooter: 'קורקינט', bmx: 'אופני פעלולים' }
+} : {
+  jump: 'JUMP', settings: 'Settings', goals: 'Goals', kmh: 'KM/H', score: 'SCORE', drive: 'Drive',
+  keys: '<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows: drive</div><div><kbd>SPACE</kbd> jump · <kbd>1</kbd>–<kbd>0</kbd> tricks</div><div><kbd>Q</kbd><kbd>E</kbd> spin · <kbd>F</kbd> grab (hold)</div>',
+  sub: 'Extreme park: skateboard, inline, scooter and BMX', thL: 'Left thumb', thR: 'Right thumb',
+  startTxt: 'Put a thumb on each circle and hold<small>Left = drive · tricks = right on the board</small>',
+  goBtn: 'Let\'s ride <span style="opacity:.7">(SPACE)</span>', ride: 'Let\'s ride', goalsP: 'Four goals in every discipline. Here is how to do each one:',
+  music: 'Music', sound: 'Sound', ctrlLab: 'Game mode', hd: 'High-quality graphics', replayOpt: 'Slow-motion replay after a big trick',
+  respawn: 'Back to the start point', reset: 'Reset all progress', close: 'Close',
+  classic: 'Classic<small>Joystick + tricks on the board</small>', finger: 'Fingers<small>Two fingers on the board, close camera</small>',
+  noWebgl: 'This browser does not support 3D', goalsTitle: 'Goals', goalDone: '✓ Goal complete: ', allGoals: m => `All ${m} goals done! Try another discipline`,
+  resetDone: 'Progress reset', notDone: 'Trick not finished', crooked: 'Crooked landing', snapped: 'Board snapped! New board coming', balance: 'Lost your balance',
+  letter: (l, n) => `Letter ${l} · ${n}/5`, replay: 'REPLAY', skip: 'Tap to skip', strobe: 'STROBE', cont: 'Tap to continue', lowRes: 'Resolution lowered a little to keep the game smooth',
+  perfect: 'PERFECT!', clean: 'CLEAN', bail: 'BAIL!', snap: 'SNAPPED!', newDeck: 'NEW DECK', long: 'long',
+  tabs: { skate: 'SKATE', inline: 'INLINE', scooter: 'SCOOTER', bmx: 'BMX' },
+  names: { skate: 'SKATEBOARD', inline: 'INLINE SKATES', scooter: 'SCOOTER', bmx: 'BMX BIKE' }
+};
+// trick names are written word by word in Hebrew letters, the way Israeli riders say them
+const TOK = { OLLIE: 'אולי', NOLLIE: 'נולי', AIR: 'אייר', FAKIE: 'פייקי', BUNNY: 'באני', HOP: 'הופ', NOSE: 'נוז', ENDO: 'אנדו', INDY: 'אינדי', GRAB: 'גראב',
+  TRUCK: 'טראק', NO: 'נו', FOOTER: 'פוטר', TABLETOP: 'טייבלטופ', GRIND: 'גריינד', BOARDSLIDE: 'בורדסלייד', SOUL: 'סול', FEEBLE: 'פיבל', DOUBLE: 'דאבל',
+  TRIPLE: 'טריפל', PEG: 'פג', BS: 'בקסייד', FS: 'פרונטסייד', BIGSPIN: 'ביגספין', KICKFLIP: 'קיקפליפ', HEELFLIP: 'הילפליפ', 'SHOVE-IT': 'שאב-איט',
+  FLIP: 'פליפ', LASER: 'לייזר', VARIAL: 'ואריאל', HARDFLIP: 'הארדפליפ', INWARD: 'אינוורד', FRONT: 'פרונט', IMPOSSIBLE: 'אימפוסיבל', SCISSOR: 'סיזר',
+  SPLIT: 'ספליט', PINCH: 'פינץ׳', BACKFLIP: 'בקפליפ', FRONTFLIP: 'פרונטפליפ', CORK: 'קורק', FLAT: 'פלאט', MISTY: 'מיסטי', RODEO: 'רודאו',
+  TAILWHIP: 'טיילוויפ', BARSPIN: 'בארספין', FLIPWHIP: 'פליפוויפ', WHIP: 'וויפ', 'X-UP': 'אקס-אפ', BIG: 'ביג', SPACE: 'רווח' };
+const TN = t => HE ? String(t).split(' ').map(w => TOK[w] || (/^\d+(\.\d+)?s$/.test(w) ? w.slice(0, -1) + ' שנ׳' : w)).join(' ') : String(t);
+// graffiti in the park
+const GFX = HE ? { 'SEND IT': 'קדימה!', 'POP': 'פופ', 'SKATE OR DIE': 'סקייט עד הסוף', 'GRIND': 'גריינד', 'AIR': 'אייר', 'NO FEAR': 'בלי פחד', 'STAY RAD': 'רק קדימה' } : {};
+const GT = t => GFX[t] || t;
+document.body.classList.add(LANG); document.documentElement.lang = LANG;
+document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = TX[el.dataset.t]; });
+document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', TX[el.dataset.ta]));
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const PLUG = NATIVE ? window.Capacitor.Plugins : null;
 const buzz = ms => {
@@ -349,19 +399,30 @@ const LETTERS = ['F','L','I','C','K'];
 let mode = store.get('mode', 'skate'); if (!MODES[mode]) mode = 'skate';
 let progress = store.get('progress', {});
 const prog = m => (progress[m] ||= { goals:[0,0,0,0], letters:[0,0,0,0,0], best:0 });
-const B = s => `<bdi>${s}</bdi>`;
+const B = s => `<bdi>${TN(s)}</bdi>`;
 const goalDefs = m => {
-  const M = MODES[m], [fl, fr] = M.T.flip.n;
-  return TOUCH ? [
-    { g:'side', t:`לנחות ${B(fl)} או ${B(fr)}`, d:`הקישו על <b>הצד</b> של הכלי עצמו על המסך: צד שמאל = ${B(fl)}, צד ימין = ${B(fr)}. מהקרקע זה קופץ ומסובב ביחד. נוחתים רק כשהטריק נגמר.` },
-    { g:'circle', t:`לנחות ספין ${B('360')}`, d:'באוויר, ציירו <b>עיגול</b> עם האגודל על הקרש. הוא מסתובב יחד עם האצבע. נוחתים ישר (0 או 180 מעלות).' },
-    { g:'rail', t:'גריינד של 2 שניות על מעקה', d:'קופצים ונוחתים על מעקה או על קצה של לדג׳. שומרים על איזון עם <b>האגודל השמאלי</b>, נגד הסמן.' },
-    { g:'tap', t:`לאסוף את האותיות ${B('F-L-I-C-K')}`, d:'חמש אותיות מרחפות בפארק: מעל הרמפות, ליד המעקות ומעל הקווטר. עוברים דרכן.' }
+  const M = MODES[m], [fl, fr] = M.T.flip.n, F = B('F-L-I-C-K');
+  if (HE) return TOUCH ? [
+    { g:'side', t:`לנחות ${B(fl)} או ${B(fr)}`, d:`הצליפו מהזנב באלכסון: ↗ = ${B(fl)}, ↖ = ${B(fr)} (או הקישו על הצד של הכלי). מהקרקע זה קופץ ומסובב ביחד. נוחתים רק כשהטריק נגמר.` },
+    { g:'circle', t:`לנחות ספין ${B('360')}`, d:'באוויר, ציירו <b>עיגול</b> עם האצבע סביב הכלי. הוא מסתובב יחד עם האצבע. נוחתים ישר (0 או 180 מעלות).' },
+    { g:'rail', t:'גריינד של 2 שניות על מעקה', d:'קופצים ונוחתים על מעקה או על קצה של מדרגה. שומרים על איזון נגד הסמן: בג׳ויסטיק, או בהזזת האצבעות לצדדים.' },
+    { g:'tap', t:`לאסוף את האותיות ${F}`, d:'חמש אותיות מרחפות בפארק: מעל הרמפות, ליד המעקות ומעל הקווטר. עוברים דרכן.' }
   ] : [
     { g:'key', k:'1 2', t:`לנחות ${B(fl)} או ${B(fr)}`, d:`מקש ${B('1')} = ${B(fl)}, מקש ${B('2')} = ${B(fr)}. מהקרקע זה קופץ ומסובב ביחד. נוחתים רק כשהטריק נגמר.` },
     { g:'key', k:'Q E', t:`לנחות ספין ${B('360')}`, d:`באוויר מחזיקים ${B('Q')} או ${B('E')} עד 360, ומשחררים לפני הנחיתה.` },
     { g:'key', k:'A D', t:'גריינד של 2 שניות על מעקה', d:`קופצים (${B('SPACE')}) על מעקה, ושומרים על איזון עם ${B('A')} / ${B('D')} נגד הסמן.` },
-    { g:'tap', t:`לאסוף את האותיות ${B('F-L-I-C-K')}`, d:'חמש אותיות מרחפות בפארק: מעל הרמפות, ליד המעקות ומעל הקווטר. עוברים דרכן.' }
+    { g:'tap', t:`לאסוף את האותיות ${F}`, d:'חמש אותיות מרחפות בפארק: מעל הרמפות, ליד המעקות ומעל הקווטר. עוברים דרכן.' }
+  ];
+  return TOUCH ? [
+    { g:'side', t:`Land a ${B(fl)} or ${B(fr)}`, d:`Flick from the tail diagonally: ↗ = ${B(fl)}, ↖ = ${B(fr)} (or tap the side of the board). From the ground it pops and flips at once. Land only when the trick has finished.` },
+    { g:'circle', t:`Land a ${B('360')} spin`, d:'In the air, draw a <b>circle</b> around the board with your finger. It turns with your finger. Land straight (0 or 180 degrees).' },
+    { g:'rail', t:'Grind a rail for 2 seconds', d:'Jump onto a rail or a ledge edge. Keep your balance against the marker: with the joystick, or by sliding your fingers sideways.' },
+    { g:'tap', t:`Collect the letters ${F}`, d:'Five letters float around the park: over the ramps, by the rails and above the quarter pipe. Ride through them.' }
+  ] : [
+    { g:'key', k:'1 2', t:`Land a ${B(fl)} or ${B(fr)}`, d:`Key ${B('1')} = ${B(fl)}, key ${B('2')} = ${B(fr)}. From the ground it pops and flips at once. Land only when the trick has finished.` },
+    { g:'key', k:'Q E', t:`Land a ${B('360')} spin`, d:`In the air hold ${B('Q')} or ${B('E')} until 360, and let go before landing.` },
+    { g:'key', k:'A D', t:'Grind a rail for 2 seconds', d:`Jump (${B('SPACE')}) onto a rail and keep your balance with ${B('A')} / ${B('D')} against the marker.` },
+    { g:'tap', t:`Collect the letters ${F}`, d:'Five letters float around the park: over the ramps, by the rails and above the quarter pipe. Ride through them.' }
   ];
 };
 
@@ -369,7 +430,7 @@ const goalDefs = m => {
 const canvas = $('#c');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { $('#loader').textContent = 'הדפדפן הזה לא תומך בתלת־ממד'; throw e; }
+catch (e) { $('#loader').textContent = TX.noWebgl; throw e; }
 const HD = store.get('hd', true);
 const PR = () => Math.min(devicePixelRatio, HD ? (TOUCH ? 2.25 : 2) : 1.25);
 let prCap = PR();
@@ -455,17 +516,17 @@ function deckArt(color) {
     g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(w / 2, h * 0.5, 92, 0, TAU); g.fill();
     g.fillStyle = '#111'; g.beginPath(); g.arc(w / 2, h * 0.5, 78, 0, TAU); g.fill();
     g.save(); g.translate(w / 2, h * 0.5); g.rotate(-Math.PI / 2);
-    g.font = 'italic 150px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'italic 150px Anton, Rubik, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.lineWidth = 14; g.strokeStyle = '#111'; g.strokeText('FLICK', 0, 6); g.fillStyle = '#fff'; g.fillText('FLICK', 0, 0);
     g.restore();
-    g.font = '40px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff';
-    g.fillText('PARK', w / 2, h * 0.84); g.fillText('★ ★ ★', w / 2, h * 0.16);
+    g.font = '40px Anton, Rubik, Impact, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff';
+    g.fillText('FINGER', w / 2, h * 0.84); g.fillText('★ ★ ★', w / 2, h * 0.16);
   });
 }
 function graffiti(text, rot = -0.08) {
   return canvasTex(512, 256, (g, w, h) => {
-    g.translate(w / 2, h / 2); g.rotate(rot);
-    g.font = 'italic 120px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.translate(w / 2, h / 2); g.rotate(rot); if (/[\u0590-\u05FF]/.test(text)) g.direction = 'rtl';
+    g.font = (/[\u0590-\u05FF]/.test(text) ? '900 ' : 'italic ') + '120px Anton, Rubik, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     const tw = g.measureText(text).width; if (tw > w * 0.9) g.scale(w * 0.9 / tw, w * 0.9 / tw);
     g.lineWidth = 16; g.strokeStyle = 'rgba(0,0,0,.35)'; g.strokeText(text, 0, 6);
     g.fillStyle = '#fff'; g.fillText(text, 0, 0);
@@ -604,9 +665,9 @@ outer.rotation.x = -Math.PI / 2; outer.position.y = -0.02; park.add(outer);
 
 /* layout */
 addQP(0, -(HALF - QR), 0, -1); addQP(0, HALF - QR, 0, 1); addQP(HALF - QR, 0, 1, 0); addQP(-(HALF - QR), 0, -1, 0);
-addKicker(0, -9, Math.PI, 3.2, 2.8, 1.0, 'SEND IT');
+addKicker(0, -9, Math.PI, 3.2, 2.8, 1.0, GT('SEND IT'));
 addKicker(16, 8, Math.PI / 2, 3, 3.2, 1.25, 'FLICK');
-addKicker(-18, -18, Math.PI, 3, 2.4, 0.8, 'POP');
+addKicker(-18, -18, Math.PI, 3, 2.4, 0.8, GT('POP'));
 addFunbox(-14, 2, 0, 5, 12, 5, 1.2);
 addFunbox(8, -20, Math.PI / 2, 6, 10, 3, 0.9);
 addRail(8, -5, 8, 9, 0.55);
@@ -618,12 +679,12 @@ addLedge(21, 18, 0, 6, 0.7, 0.5);
 
 const putDecal = (txt, x, y, z, rx, ry, w) => { const d = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2), decal(txt)); d.position.set(x, y, z); d.rotation.set(rx, ry, 0, 'YXZ'); park.add(d); };
 putDecal('FLICKFINGER', 0, 0.02, 4, -Math.PI / 2, Math.PI, 7);
-putDecal('SKATE OR DIE', 8, 0.92, -20, -Math.PI / 2, -Math.PI / 2, 4);
-putDecal('GRIND', -11.49, 0.6, 2, 0, Math.PI / 2, 2.4);
-putDecal('AIR', -16.51, 0.6, 2, 0, -Math.PI / 2, 2.2);
+putDecal(GT('SKATE OR DIE'), 8, 0.92, -20, -Math.PI / 2, -Math.PI / 2, 4);
+putDecal(GT('GRIND'), -11.49, 0.6, 2, 0, Math.PI / 2, 2.4);
+putDecal(GT('AIR'), -16.51, 0.6, 2, 0, -Math.PI / 2, 2.2);
 
 /* scenery */
-const wallTxt = ['FLICKFINGER', 'NO FEAR', 'SEND IT', 'STAY RAD'];
+const wallTxt = ['FLICKFINGER', 'NO FEAR', 'SEND IT', 'STAY RAD'].map(GT);
 for (let i = 0; i < 4; i++) {
   const a = i * Math.PI / 2, dist = HALF + 2.2;
   const bb = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), decal(wallTxt[i], -0.05));
@@ -648,7 +709,7 @@ const letterSprites = LETTERS.map((L, i) => {
   const tex = canvasTex(128, 128, (g) => {
     g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(64, 64, 58, 0, TAU); g.fill();
     g.lineWidth = 8; g.strokeStyle = '#fff'; g.stroke();
-    g.fillStyle = '#1b1b1b'; g.font = '78px Anton, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L, 64, 70);
+    g.fillStyle = '#1b1b1b'; g.font = '78px Anton, Rubik, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L, 64, 70);
   });
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex })); sp.scale.setScalar(0.9); sp.position.set(...LETTER_POS[i]); scene.add(sp); return sp;
 });
@@ -1156,7 +1217,7 @@ function setMode(m, fromTab) {
   hemi.groundColor.set(T.ground);
   if (model) { tiltG.remove(model.root); model.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!Object.values(M).includes(m)) m.dispose(); }); } }); }
   model = builders[m](); tiltG.add(model.root);
-  $('#mname').textContent = T.name;
+  $('#mname').textContent = TX.names[m];
   document.querySelectorAll('#tabs button,#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   score = 0; combo.list = []; combo.pts = 0; $('#tricks').textContent = ''; $('#pts').textContent = '';
   respawn(); renderHud(); renderLetters(); renderPad(); renderHowto();
@@ -1166,7 +1227,7 @@ function respawn() {
   Object.assign(P, { x: 0, z: 6, y: 0, yaw: Math.PI, speed: 0, vx: 0, vy: 0, vz: 0, state: 'ground', spin: 0, spinTarget: 0, spinVis: 0, trick: null, queued: null, grab: 0, rail: null, qpN: null });
   $('#balance').style.display = 'none'; tiltG.rotation.set(0, 0, 0);
 }
-const tabsHtml = MODE_KEYS.map(k => `<button data-m="${k}">${MODES[k].tab}</button>`).join('');
+const tabsHtml = MODE_KEYS.map(k => `<button data-m="${k}">${TX.tabs[k]}</button>`).join('');
 $('#tabs').innerHTML = tabsHtml; $('#modes').innerHTML = tabsHtml;
 document.querySelectorAll('#tabs button,#modes button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); AU.init(); setMode(b.dataset.m, b.closest('#tabs')); b.blur(); }));
 
@@ -1179,32 +1240,44 @@ function flash(text, cls) { const f = $('#flash'); f.textContent = text; f.class
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTO); toastTO = setTimeout(() => el.classList.remove('show'), 2200); }
 function showFeed(list, pts, mult) {
   clearTimeout(feedTO);
-  $('#tricks').textContent = (list.length > 4 ? '… + ' : '') + list.slice(-4).join(' + ');
+  $('#tricks').textContent = (list.length > 4 ? '… + ' : '') + list.slice(-4).map(TN).join(' + ');
   $('#pts').textContent = pts ? pts.toLocaleString('en') + (mult > 1 ? '  x' + mult : '') : '';
 }
 function clearFeedSoon(ms = 1400) { clearTimeout(feedTO); feedTO = setTimeout(() => { $('#tricks').textContent = ''; $('#pts').textContent = ''; }, ms); }
 let hintState = '';
 function setHint(s) {
   if (s === hintState) return; hintState = s;
-  const Ht = TOUCH && ctrlMode === 'finger' ? {
+  const Ht = HE ? (TOUCH && ctrlMode === 'finger' ? {
     start: 'שימו <b>שתי אצבעות</b> על הקרש והוא נוסע',
     ground: '<b>הרימו יחד</b> = קפיצה · <b>הצליפו</b> = טריק · <b>הזיזו לצד</b> = פנייה · <b>למטה</b> = בלימה',
     air: '<b>עיגול</b> = ספין · <b>הצלפה</b> = טריק · <b>להחזיק</b> = גראב',
-    grind: 'הזיזו את האצבעות <b>לצדדים</b> לאיזון · <b>הרימו</b> = לקפוץ',
-    none: ''
+    grind: 'הזיזו את האצבעות <b>לצדדים</b> לאיזון · <b>הרימו</b> = לקפוץ'
   } : TOUCH ? {
     start: 'אגודל שמאל: <b>גררו למעלה</b> כדי לנסוע',
     ground: '<b>זנב</b> = קפיצה · <b>זנב + הצלפה</b> לכל כיוון = טריק',
     air: '<b>עיגול</b> = ספין · <b>שתי אצבעות</b> = טריקים כפולים · <b>להחזיק</b> = גראב',
-    grind: 'שמרו על <b>איזון</b> עם האגודל השמאלי · <b>זנב</b> = לקפוץ',
-    none: ''
+    grind: 'שמרו על <b>איזון</b> עם האגודל השמאלי · <b>זנב</b> = לקפוץ'
   } : {
     start: '<b>W</b> / חץ למעלה כדי לנסוע',
-    ground: '<b>SPACE</b> קפיצה · <b>1–0</b> טריקים',
-    air: '<b>Q/E</b> ספין · <b>1–0</b> טריקים · <b>F</b> גראב',
-    grind: '<b>A/D</b> לאיזון · <b>SPACE</b> לקפוץ',
-    none: ''
-  };
+    ground: '<b>רווח</b> = קפיצה · <b>1–0</b> = טריקים',
+    air: '<b>Q/E</b> = ספין · <b>1–0</b> = טריקים · <b>F</b> = גראב',
+    grind: '<b>A/D</b> = איזון · <b>רווח</b> = לקפוץ'
+  }) : (TOUCH && ctrlMode === 'finger' ? {
+    start: 'Put <b>two fingers</b> on the board and it rides',
+    ground: '<b>Lift both</b> = jump · <b>flick</b> = trick · <b>slide sideways</b> = turn · <b>down</b> = brake',
+    air: '<b>Circle</b> = spin · <b>flick</b> = trick · <b>hold</b> = grab',
+    grind: 'Slide your fingers <b>sideways</b> to balance · <b>lift</b> = jump off'
+  } : TOUCH ? {
+    start: 'Left thumb: <b>drag up</b> to ride',
+    ground: '<b>Tail</b> = jump · <b>tail + flick</b> any direction = trick',
+    air: '<b>Circle</b> = spin · <b>two fingers</b> = double tricks · <b>hold</b> = grab',
+    grind: 'Keep your <b>balance</b> with the left thumb · <b>tail</b> = jump off'
+  } : {
+    start: '<b>W</b> / up arrow to ride',
+    ground: '<b>SPACE</b> = jump · <b>1–0</b> = tricks',
+    air: '<b>Q/E</b> = spin · <b>1–0</b> = tricks · <b>F</b> = grab',
+    grind: '<b>A/D</b> = balance · <b>SPACE</b> = jump off'
+  });
   $('#hint').innerHTML = Ht[s] || '';
 }
 function layoutHint() {
@@ -1221,7 +1294,7 @@ function padZoneOn() {}
 function openGoals() {
   paused = true;
   const pr = prog(mode), defs = goalDefs(mode);
-  $('#gtitle').textContent = 'היעדים · ' + MODES[mode].tab;
+  $('#gtitle').textContent = TX.goalsTitle + ' · ' + TX.tabs[mode];
   $('#glist').innerHTML = defs.map((g, i) => `
     <div class="goal ${pr.goals[i] ? 'done' : ''}">
       <div class="gest g-${g.g}">${g.g === 'key' ? '<span dir="ltr">' + g.k + '</span>' : g.g === 'circle' ? '<div class="dk"></div><div class="rot"><i></i></div>' : g.g === 'tap' ? '<i></i>' : '<div class="dk"></div><i></i>'}</div>
@@ -1236,42 +1309,81 @@ $('#gclose').addEventListener('click', closeGoals);
 function completeGoal(i) {
   const pr = prog(mode); if (pr.goals[i]) return;
   pr.goals[i] = 1; store.set('progress', progress); renderHud();
-  toast('✓ יעד הושלם: ' + goalDefs(mode)[i].t.replace(/<\/?bdi>/g, ''));
+  toast(TX.goalDone + goalDefs(mode)[i].t.replace(/<\/?bdi>/g, ''));
   AU.chime(); buzz([30, 40, 30]); emit(P.x, P.y + 0.6, P.z, 30, 4, 5, '#ffd23f');
-  if (pr.goals.every(Boolean)) setTimeout(() => toast('כל היעדים ב-' + MODES[mode].tab + '! נסו ענף אחר'), 2400);
+  if (pr.goals.every(Boolean)) setTimeout(() => toast(TX.allGoals(TX.tabs[mode])), 2400);
 }
 
 /* ---------------- settings ---------------- */
 function renderHowto() {
   const T = MODES[mode], n = k => T.T[k].n, both = k => n(k)[0] === n(k)[1] ? B(n(k)[0]) : `${B(n(k)[0])} / ${B(n(k)[1])}`;
   const tn = (k, sg = 1) => B(trickName(mode, k, sg)), pair = k => tn(k, -1) === tn(k, 1) ? tn(k) : `${tn(k, -1)} / ${tn(k, 1)}`;
-  const rows = TOUCH ? [
-    ['<b>אגודל שמאל</b>', 'נסיעה, בלימה, פנייה ואיזון על מעקה'],
-    ['הקשה על <b>הזנב</b> / <b>האף</b>', `${B(T.pop[0])} / ${B(T.pop[1])}`],
-    ['<b>זנב + הצלפה ↗ / ↖</b>', pair('flip')],
-    ['<b>זנב + הצלפה ↑</b>', tn('front')],
-    ['<b>זנב + הצלפה → / ←</b>', pair('shove') + ' · ארוכה: ' + pair('shove360')],
-    ['<b>זנב + הצלפה ↘ / ↙</b>', pair('tre')],
-    ['<b>זנב + הצלפה ↓</b>', tn('imposs')],
+  const spinWith = B('BS 180 ' + n('flip')[0]);
+  const rows = HE ? (TOUCH ? [
+    ...(ctrlMode === 'finger' ? [
+      ['<b>שתי אצבעות על הקרש</b>', 'נסיעה · הזזה לצד = פנייה · החלקה למטה = בלימה'],
+      ['<b>הרמה של שתיהן יחד</b>', B(T.pop[0])],
+      ['<b>הצלפה ואז הרמה</b>', 'טריק לפי הכיוון, כמו בטבלה'],
+    ] : [
+      ['<b>אגודל שמאל</b>', 'נסיעה, בלימה, פנייה ואיזון על מעקה'],
+      ['הקשה על <b>הזנב</b> / <b>האף</b>', `${B(T.pop[0])} / ${B(T.pop[1])}`],
+    ]),
+    ['<b>הצלפה ↗ / ↖</b>', pair('flip')],
+    ['<b>הצלפה ↑</b>', tn('front')],
+    ['<b>הצלפה → / ←</b>', pair('shove') + ' · ארוכה: ' + pair('shove360')],
+    ['<b>הצלפה ↘ / ↙</b>', pair('tre')],
+    ['<b>הצלפה ↓</b>', tn('imposs')],
     ['<b>שתי אצבעות</b>: אחת למטה, אחת למעלה', tn('scissor')],
     ['<b>שתי אצבעות</b> נפתחות לצדדים', tn('split')],
     ['<b>שתי אצבעות</b> זו לעבר זו (צביטה)', tn('pinch')],
-    ['הקשה על <b>צד</b> · + החלקה למטה · + למעלה', `${both('flip')} · ${both('varial')} · ${both('hard')}`],
-    ['<b>עיגול</b> באוויר', 'ספין 180 / 360. עם טריק: ' + B('BS 180 ' + n('flip')[0]) + (mode === 'skate' ? ' · 360 שאב + 180 = ' + B('BIGSPIN') : '')],
-    ['<b>להחזיק באמצע</b> באוויר', B(T.grab)]
+    ...(ctrlMode === 'finger' ? [] : [['הקשה על <b>צד</b> · + החלקה למטה · + למעלה', `${both('flip')} · ${both('varial')} · ${both('hard')}`]]),
+    ['<b>עיגול</b> באוויר', 'ספין 180 / 360. עם טריק: ' + spinWith + (mode === 'skate' ? ' · שאב-איט 360 + ספין 180 = ' + B('BIGSPIN') : '')],
+    ['<b>להחזיק אצבע</b> באוויר', B(T.grab)]
   ] : [
     ['<b>W A S D</b> / חיצים', 'נסיעה ופנייה · על מעקה: איזון'],
-    ['<b>SPACE</b>', B(T.pop[0])],
+    [B('SPACE'), B(T.pop[0])],
     [B('1 / 2'), both('flip')],
     [B('3 · 7'), `${both('shove')} · ${both('shove360')}`],
     [B('4'), both('tre')],
     [B('5 · 6'), `${both('varial')} · ${both('hard')}`],
     [B('8 · 9'), `${tn('front')} · ${tn('imposs')}`],
     [B('0 · - · ='), `${tn('scissor')} · ${tn('split')} · ${tn('pinch')}`],
-    [B('Q / E') + ' באוויר', 'ספין 180 / 360 (עם טריק: ' + B('BS 180 ' + n('flip')[0]) + ')'],
+    [B('Q / E') + ' באוויר', 'ספין 180 / 360 (עם טריק: ' + spinWith + ')'],
     ['<b>F</b> (להחזיק)', B(T.grab)],
     ['כיוון', 'מחזיקים A או D בזמן מקש 3–7 כדי לבחור צד']
-  ];
+  ]) : (TOUCH ? [
+    ...(ctrlMode === 'finger' ? [
+      ['<b>Two fingers on the board</b>', 'ride · slide sideways = turn · slide down = brake'],
+      ['<b>Lift both together</b>', B(T.pop[0])],
+      ['<b>Flick, then lift</b>', 'a trick by direction, as below'],
+    ] : [
+      ['<b>Left thumb</b>', 'drive, brake, turn and balance on rails'],
+      ['Tap the <b>tail</b> / <b>nose</b>', `${B(T.pop[0])} / ${B(T.pop[1])}`],
+    ]),
+    ['<b>Flick ↗ / ↖</b>', pair('flip')],
+    ['<b>Flick ↑</b>', tn('front')],
+    ['<b>Flick → / ←</b>', pair('shove') + ' · long: ' + pair('shove360')],
+    ['<b>Flick ↘ / ↙</b>', pair('tre')],
+    ['<b>Flick ↓</b>', tn('imposs')],
+    ['<b>Two fingers</b>: one down, one up', tn('scissor')],
+    ['<b>Two fingers</b> apart sideways', tn('split')],
+    ['<b>Two fingers</b> toward each other (pinch)', tn('pinch')],
+    ...(ctrlMode === 'finger' ? [] : [['Tap the <b>side</b> · + slide down · + slide up', `${both('flip')} · ${both('varial')} · ${both('hard')}`]]),
+    ['<b>Circle</b> in the air', 'spin 180 / 360. With a trick: ' + spinWith + (mode === 'skate' ? ' · 360 shove-it + 180 spin = ' + B('BIGSPIN') : '')],
+    ['<b>Hold a finger</b> in the air', B(T.grab)]
+  ] : [
+    ['<b>W A S D</b> / arrows', 'drive and turn · on a rail: balance'],
+    [B('SPACE'), B(T.pop[0])],
+    [B('1 / 2'), both('flip')],
+    [B('3 · 7'), `${both('shove')} · ${both('shove360')}`],
+    [B('4'), both('tre')],
+    [B('5 · 6'), `${both('varial')} · ${both('hard')}`],
+    [B('8 · 9'), `${tn('front')} · ${tn('imposs')}`],
+    [B('0 · - · ='), `${tn('scissor')} · ${tn('split')} · ${tn('pinch')}`],
+    [B('Q / E') + ' in the air', 'spin 180 / 360 (with a trick: ' + spinWith + ')'],
+    ['<b>F</b> (hold)', B(T.grab)],
+    ['Direction', 'hold A or D while pressing 3–7 to pick the side']
+  ]);
   $('#howto').innerHTML = rows.map(r => `<li>${r[0]}: ${r[1]}</li>`).join('');
 }
 const vm = $('#vmus'), vs = $('#vsfx');
@@ -1283,7 +1395,7 @@ vm.addEventListener('input', syncVol); vs.addEventListener('input', syncVol); sy
 $('#gear').addEventListener('click', e => { e.stopPropagation(); AU.init(); paused = true; $('#settings').classList.add('show'); });
 $('#sclose').addEventListener('click', () => { $('#settings').classList.remove('show'); if (started) paused = false; });
 $('#respawn').addEventListener('click', () => { respawn(); $('#settings').classList.remove('show'); if (started) paused = false; });
-$('#reset').addEventListener('click', () => { progress = {}; store.set('progress', progress); MODE_KEYS.forEach(k => store.set('seen-' + k, false)); renderHud(); renderLetters(); toast('ההתקדמות אופסה'); });
+$('#reset').addEventListener('click', () => { progress = {}; store.set('progress', progress); MODE_KEYS.forEach(k => store.set('seen-' + k, false)); renderHud(); renderLetters(); toast(TX.resetDone); });
 
 /* ---------------- phone input: left joystick + right trick board ---------------- */
 const touchEl = $('#touch'), joyEl = $('#joy'), knob = joyEl.querySelector('i');
@@ -1492,9 +1604,13 @@ function setCtrl(m) {
   const h = hintState; hintState = ''; setHint(h || 'start'); renderHowto(); resize();
 }
 {
-  const html = `<button data-c="classic">קלאסי<small>ג'ויסטיק + טריקים על הכלי</small></button><button data-c="finger">אצבעות<small>שתי אצבעות על הקרש, מצלמה קרובה</small></button>`;
+  const html = `<button data-c="classic">${TX.classic}</button><button data-c="finger">${TX.finger}</button>`;
   for (const id of ['#ctrlStart', '#ctrlSet']) { const el = $(id); el.innerHTML = html; el.querySelectorAll('button').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); setCtrl(b.dataset.c); b.blur(); })); }
   if (!TOUCH) { $('#ctrlSet').style.display = 'none'; $('#ctrlLab').style.display = 'none'; }
+}
+{
+  const html = `<button data-l="he">עברית</button><button data-l="en">English</button>`;
+  for (const id of ['#langStart', '#langSet']) { const el = $(id); el.innerHTML = html; el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.l === LANG); b.addEventListener('click', ev => { ev.stopPropagation(); if (b.dataset.l !== LANG) { store.set('lang', b.dataset.l); location.reload(); } }); }); }
 }
 function showDot(x, y, second) { const d = $(second ? '#pdot2' : '#pdot'); d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px'; }
 function readTouch() {
@@ -1627,7 +1743,7 @@ function land(h) {
   const T = MODES[mode], airT = P.airT, impact = P.vy; P.y = h;
   const k = Math.round(P.spin / PI), r = Math.abs(P.spin - k * PI);
   const trickBad = P.trick && P.trick.t < CATCH;
-  if (airT > 0.2 && (r > 0.62 || trickBad)) return bail(trickBad ? 'הטריק לא נגמר' : 'נחיתה עקומה', impact < -9 || airT > 1.15);
+  if (airT > 0.2 && (r > 0.62 || trickBad)) return bail(trickBad ? TX.notDone : TX.crooked, impact < -9 || airT > 1.15);
   if (P.trick) finishTrick();
   const [gx, gz] = grad(P.x, P.z), s = Math.hypot(gx, gz);
   let dx = P.vx, dz = P.vz;
@@ -1642,7 +1758,7 @@ function land(h) {
   if (!tricks.length && airT > 0.45) tricks.push([(airT > 1.0 ? 'BIG ' : '') + (P.popName || T.pop[0]), Math.round(airT * 160)]);
   tricks.forEach(t => addToCombo(t[0], t[1]));
   const perfect = r < 0.2;
-  if (tricks.length) { if (perfect) combo.pts = Math.round(combo.pts * 1.1); showFeed(combo.list, combo.pts, combo.list.length); flash(perfect ? 'PERFECT!' : 'CLEAN', perfect ? 'perfect' : 'clean'); combo.timer = 1.1; }
+  if (tricks.length) { if (perfect) combo.pts = Math.round(combo.pts * 1.1); showFeed(combo.list, combo.pts, combo.list.length); flash(perfect ? TX.perfect : TX.clean, perfect ? 'perfect' : 'clean'); combo.timer = 1.1; }
   checkFlipGoal(); if (Math.abs(k) >= 2) completeGoal(1);
   AU.land(Math.min(airT, 2)); buzz(perfect ? [20, 30, 20] : 25);
   emit(P.x, P.y + 0.03, P.z, 16, 2.5, 1.2, '#ffffff');
@@ -1671,10 +1787,10 @@ function bail(why, hard) {
   combo.list = []; combo.pts = 0; $('#pts').textContent = ''; $('#balance').style.display = 'none';
   if (hard && mode === 'skate') {
     P.foldTarget = 0.6; P.bailT = 2.0; P.bailRot.multiplyScalar(0.45);
-    $('#tricks').textContent = 'הקרש נשבר! קרש חדש בדרך';
-    flash('SNAPPED!', 'bail'); AU.crack(); buzz([120, 40, 160]);
+    $('#tricks').textContent = TX.snapped;
+    flash(TX.snap, 'bail'); AU.crack(); buzz([120, 40, 160]);
     emit(P.x, P.y + 0.1, P.z, 34, 3.5, 3, '#d9b27c');
-  } else { $('#tricks').textContent = why || ''; flash('BAIL!', 'bail'); AU.bail(); buzz([60, 40, 90]); }
+  } else { $('#tricks').textContent = why || ''; flash(TX.bail, 'bail'); AU.bail(); buzz([60, 40, 90]); }
   clearFeedSoon(P.bailT * 1000); setHint('none');
 }
 function startGrind(rail, t) {
@@ -1770,7 +1886,7 @@ function step(dt) {
     P.speed = Math.max(2.5, P.speed - 1.0 * dt);
     P.rt += P.rdir * P.speed * dt / r.len; P.grindT += dt;
     P.bal += (P.bal * 1.5 + (Math.random() - 0.5) * 1.6) * dt - input.steer * 2.6 * dt;
-    if (Math.abs(P.bal) >= 1) { bail('איבדתם איזון'); return; }
+    if (Math.abs(P.bal) >= 1) { bail(TX.balance); return; }
     P.x = r.a.x + r.dir.x * P.rt * r.len; P.z = r.a.z + r.dir.z * P.rt * r.len; P.y = r.a.y + T.grindY;
     sparkAcc += dt * (150 + P.speed * 22);
     const dxr = r.dir.x * P.rdir, dzr = r.dir.z * P.rdir;
@@ -1781,7 +1897,7 @@ function step(dt) {
     P.bailT -= dt; P.speed *= Math.exp(-3 * dt);
     const [fx3, fz3] = fwdOf(P.yaw); P.x = clamp(P.x + fx3 * P.speed * dt, -HALF + 0.5, HALF - 0.5); P.z = clamp(P.z + fz3 * P.speed * dt, -HALF + 0.5, HALF - 0.5);
     P.vy = (P.vy || 0) - G * dt; P.y = Math.max(H(P.x, P.z), P.y + Math.min(P.vy, 0) * dt);
-    if (P.bailT <= 0) { P.state = 'ground'; P.speed = 0; P.spin = P.spinVis = 0; P.vy = 0; tiltG.rotation.set(0, 0, 0); tiltG.position.y = 0; setHint('ground'); if (P.foldTarget) { P.foldTarget = 0; P.fold = 0; flash('NEW DECK', 'clean'); AU.coin(); } }
+    if (P.bailT <= 0) { P.state = 'ground'; P.speed = 0; P.spin = P.spinVis = 0; P.vy = 0; tiltG.rotation.set(0, 0, 0); tiltG.position.y = 0; setHint('ground'); if (P.foldTarget) { P.foldTarget = 0; P.fold = 0; flash(TX.newDeck, 'clean'); AU.coin(); } }
     input.twist = 0;
   }
   const pr = prog(mode);
@@ -1789,7 +1905,7 @@ function step(dt) {
     if (pr.letters[i]) return;
     if (Math.hypot(P.x - sp.position.x, P.y + 0.4 - sp.position.y, P.z - sp.position.z) < 1.25) {
       pr.letters[i] = 1; store.set('progress', progress); renderLetters(); AU.coin(); buzz(20);
-      emit(sp.position.x, sp.position.y, sp.position.z, 24, 4, 4, '#ffd23f'); toast(`אות ${LETTERS[i]} · ${pr.letters.filter(Boolean).length}/5`);
+      emit(sp.position.x, sp.position.y, sp.position.z, 24, 4, 4, '#ffd23f'); toast(TX.letter(LETTERS[i], pr.letters.filter(Boolean).length));
       if (pr.letters.every(Boolean)) completeGoal(3);
     }
   });
@@ -1891,7 +2007,7 @@ function sync(dt, t) {
   $('#spd').textContent = Math.round(P.speed * 3.6 * (P.state === 'bail' ? 0 : 1));
   shownScore += (score - shownScore) * Math.min(1, 8 * dt); if (Math.abs(score - shownScore) < 1) shownScore = score;
   $('#score').textContent = Math.round(shownScore).toLocaleString('en');
-  if (P.state === 'grind') { $('#balance i').style.left = (50 + P.bal * 50) + '%'; $('#tricks').textContent = combo.list.concat(`${P.grindName} ${P.grindT.toFixed(1)}s`).slice(-4).join(' + '); }
+  if (P.state === 'grind') { $('#balance i').style.left = (50 + P.bal * 50) + '%'; $('#tricks').textContent = combo.list.concat(`${P.grindName} ${P.grindT.toFixed(1)}s`).slice(-4).map(TN).join(' + '); }
   AU.setLoops(P.state === 'ground' ? Math.min(0.5, P.speed * 0.045) : 0, grinding ? 0.35 : 0);
   if (started && !paused) { REC.push({ t, p: vehicle.position.clone(), q: vehicle.quaternion.clone(), tq: tiltG.quaternion.clone(), ty: tiltG.position.y, ch, g: P.grab, x: px, air: P.state === 'air', w: wheelRot }); if (REC.length > 360) REC.shift(); }
 }
@@ -1908,7 +2024,7 @@ function startReplay() {
   if (frames.length < 12 || !frames.some(f => f.air)) return;
   replay = { frames, t: frames[0].t, end: frames.at(-1).t, phase: 'play', ang: P.yaw + PI * 0.55, hold: 0, ghosts: null };
   lastReplay = time; paused = true; document.body.classList.add('replaying');
-  $('#replay').innerHTML = '<i></i>REPLAY <b>x0.3</b><small>הקישו לדלג</small>'; $('#replay').classList.add('show');
+  $('#replay').innerHTML = `<i></i>${TX.replay} <b>x0.3</b><small>${TX.skip}</small>`; $('#replay').classList.add('show');
   AU.setLoops(0, 0); AU.whoosh();
 }
 const lerpCh = (a, b, k) => { const o = {}; for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) { const va = a[key] || 0, vb = b[key] || 0; o[key] = Math.abs(vb - va) > 2 ? va : va + (vb - va) * k; } return o; };
@@ -1974,7 +2090,7 @@ function startStrobe() {
     if (!best) best = cp.setY(Math.max(cp.y, H(cp.x, cp.z) + 0.6));
   }
   camera.position.copy(best); camera.lookAt(c);
-  $('#replay').innerHTML = 'STROBE<small>הקישו להמשיך</small>';
+  $('#replay').innerHTML = `${TX.strobe}<small>${TX.cont}</small>`;
   AU.chime();
 }
 function endReplay() {
@@ -2013,7 +2129,7 @@ function frame(now) {
     if (perf.t >= 3) {
       const fps = perf.n / perf.t; perf.t = 0; perf.n = 0;
       perf.low = fps < 40 ? perf.low + 1 : 0;
-      if (perf.low >= 2 && prCap > 1.3) { prCap = Math.max(1.25, prCap - 0.5); perf.low = 0; resize(); if (!perf.told) { perf.told = true; toast('הורדנו קצת רזולוציה כדי שהמשחק ירוץ חלק'); } }
+      if (perf.low >= 2 && prCap > 1.3) { prCap = Math.max(1.25, prCap - 0.5); perf.low = 0; resize(); if (!perf.told) { perf.told = true; toast(TX.lowRes); } }
     }
   }
   if (replayQueued && time >= replayQueued.at) { if (P.state === 'ground' && !paused) startReplay(); else replayQueued = null; }
