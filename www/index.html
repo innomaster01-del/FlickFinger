@@ -69,13 +69,7 @@ body.touch .only-touch,body.desk .only-desk{display:block}
 #joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25)}
 #joy.float{transition:none}
 #joy span{position:absolute;left:0;right:0;top:-24px;text-align:center;font:700 12px Rubik;opacity:.85;direction:rtl}
-#pad{position:fixed;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 18px);width:min(40vw,158px);aspect-ratio:1/2.15;max-height:44vh;pointer-events:none}
-#pad svg{width:100%;height:100%;overflow:visible;display:block}
-#pad .z{fill:rgba(255,255,255,0);transition:fill .12s}
-#pad .z.on{fill:rgba(255,210,63,.45)}
-#pad text{font:15px Anton,sans-serif;fill:#fff;text-anchor:middle;opacity:.9;letter-spacing:.04em}
-#pad text.s{font-size:11px;opacity:.75}
-#pdot{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.2);pointer-events:none;display:none}
+#pdot,#pdot2{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.2);pointer-events:none;display:none}
 #spinRing{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px dashed rgba(255,255,255,.7);pointer-events:none;display:none}
 /* ---- desktop controls ---- */
 #keys{position:fixed;left:calc(env(safe-area-inset-left) + 16px);bottom:18px;direction:rtl;font:500 13px/1.7 Rubik;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px;pointer-events:none}
@@ -90,7 +84,7 @@ body.touch .only-touch,body.desk .only-desk{display:block}
 #replay b{color:var(--hi);font-weight:400}
 #replay small{flex-basis:100%;font:500 12px Rubik;opacity:.85;letter-spacing:0;direction:rtl}
 @keyframes rec{50%{opacity:.2}}
-body.replaying #pad,body.replaying #joy,body.replaying #dbtns,body.replaying #keys,body.replaying #hint,body.replaying #pdot,body.replaying #spinRing{display:none!important}
+body.replaying #pdot2,body.replaying #joy,body.replaying #dbtns,body.replaying #keys,body.replaying #hint,body.replaying #pdot,body.replaying #spinRing{display:none!important}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 4px;font:700 15px Rubik;cursor:pointer}
 .tg input{width:22px;height:22px;accent-color:var(--hi)}
 /* overlays */
@@ -155,7 +149,7 @@ bdi{white-space:nowrap}
 @keyframes rise{from{transform:translateY(16px);opacity:0}}
 @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 .applogo{width:min(26vw,120px);border-radius:22%;box-shadow:0 8px 0 var(--deep);display:block;margin:0 auto 10px}
-@media (orientation:landscape) and (max-height:520px){#start .t{font-size:44px;margin-top:0}.applogo{width:64px;margin-bottom:4px}#feed{top:22%}#pad{max-height:50vh}#joy{transform:scale(.85);transform-origin:0 100%}.thumb{width:110px}}
+@media (orientation:landscape) and (max-height:520px){#start .t{font-size:44px;margin-top:0}.applogo{width:64px;margin-bottom:4px}#feed{top:22%}#joy{transform:scale(.85);transform-origin:0 100%}.thumb{width:110px}}
 @media (prefers-reduced-motion:reduce){.gest *{animation:none!important}#flash{transition:none}}
 </style>
 <script type="importmap">
@@ -193,8 +187,7 @@ bdi{white-space:nowrap}
 
 <!-- phone: left thumb joystick, right thumb trick board -->
 <div id="joy" class="only-touch"><span>נסיעה</span><i></i></div>
-<div id="pad" class="only-touch"></div>
-<div id="pdot"></div><div id="spinRing"></div>
+<div id="pdot"></div><div id="pdot2"></div><div id="spinRing"></div>
 
 <!-- desktop: keys like an arcade cabinet -->
 <div id="keys" class="only-desk">
@@ -225,7 +218,7 @@ bdi{white-space:nowrap}
         <div class="thumb" id="thL"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>אגודל שמאל</div>
         <div class="thumb" id="thR"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" pathLength="100"/></svg>אגודל ימין</div>
       </div>
-      <div id="startTxt">שימו אגודל בכל עיגול והחזיקו<small>שמאל = נסיעה · ימין = הקרש והטריקים</small></div>
+      <div id="startTxt">שימו אגודל בכל עיגול והחזיקו<small>שמאל = נסיעה · הטריקים = ישר על הכלי</small></div>
     </div>
     <div class="only-desk">
       <button class="cta" id="goBtn">יאללה, לרכוב <span style="opacity:.7">(SPACE)</span></button>
@@ -351,7 +344,7 @@ const B = s => `<bdi>${s}</bdi>`;
 const goalDefs = m => {
   const M = MODES[m], [fl, fr] = M.T.flip.n;
   return TOUCH ? [
-    { g:'side', t:`לנחות ${B(fl)} או ${B(fr)}`, d:`הקישו על <b>הצד</b> של הקרש מימין: צד שמאל = ${B(fl)}, צד ימין = ${B(fr)}. מהקרקע זה קופץ ומסובב ביחד. נוחתים רק כשהטריק נגמר.` },
+    { g:'side', t:`לנחות ${B(fl)} או ${B(fr)}`, d:`הקישו על <b>הצד</b> של הכלי עצמו על המסך: צד שמאל = ${B(fl)}, צד ימין = ${B(fr)}. מהקרקע זה קופץ ומסובב ביחד. נוחתים רק כשהטריק נגמר.` },
     { g:'circle', t:`לנחות ספין ${B('360')}`, d:'באוויר, ציירו <b>עיגול</b> עם האגודל על הקרש. הוא מסתובב יחד עם האצבע. נוחתים ישר (0 או 180 מעלות).' },
     { g:'rail', t:'גריינד של 2 שניות על מעקה', d:'קופצים ונוחתים על מעקה או על קצה של לדג׳. שומרים על איזון עם <b>האגודל השמאלי</b>, נגד הסמן.' },
     { g:'tap', t:`לאסוף את האותיות ${B('F-L-I-C-K')}`, d:'חמש אותיות מרחפות בפארק: מעל הרמפות, ליד המעקות ומעל הקווטר. עוברים דרכן.' }
@@ -1081,7 +1074,7 @@ function stepSparks(dt) {
 
 /* ---------------- audio (synth, no files) ---------------- */
 const AU = {
-  ctx: null, vm: store.get('vmus', 60) / 100, vs: store.get('vsfx', 80) / 100,
+  ctx: null, vm: store.get('vmus2', 0) / 100, vs: store.get('vsfx', 80) / 100,
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
@@ -1201,32 +1194,13 @@ function setHint(s) {
 }
 function layoutHint() {
   const el = $('#hint');
-  if (TOUCH) { const pr = $('#pad').getBoundingClientRect(); el.style.bottom = (innerHeight - pr.top + 10) + 'px'; el.style.left = '16px'; el.style.right = '16px'; }
+  if (TOUCH) { el.style.bottom = 'calc(env(safe-area-inset-bottom) + 178px)'; el.style.left = '16px'; el.style.right = '16px'; }
   else { el.style.bottom = '24px'; el.style.left = '300px'; el.style.right = '260px'; }
 }
 
 /* trick board pad (phone, right thumb) */
-function renderPad() {
-  const T = MODES[mode], bike = mode === 'bmx' || mode === 'scooter', [fl, fr] = T.T.flip.n;
-  const body = mode === 'skate'
-    ? `<rect x="14" y="4" width="72" height="207" rx="36" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/>
-       ${[52, 163].map(y => `<rect x="8" y="${y - 7}" width="9" height="15" rx="3" fill="#fff" opacity=".8"/><rect x="83" y="${y - 7}" width="9" height="15" rx="3" fill="#fff" opacity=".8"/>`).join('')}`
-    : mode === 'inline'
-    ? `<rect x="18" y="16" width="28" height="182" rx="14" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/><rect x="54" y="16" width="28" height="182" rx="14" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/>`
-    : `<rect x="26" y="40" width="48" height="150" rx="16" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2.5"/><rect x="40" y="2" width="20" height="44" rx="8" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2"/><rect x="40" y="186" width="20" height="26" rx="8" fill="rgba(20,20,24,.55)" stroke="#fff" stroke-width="2"/>${bike ? '<line x1="8" y1="20" x2="92" y2="20" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' : ''}`;
-  $('#pad').innerHTML = `<svg viewBox="0 0 100 215" aria-hidden="true">${body}
-    <rect class="z" data-z="nose" x="0" y="0" width="100" height="70" rx="20"/>
-    <rect class="z" data-z="L" x="0" y="72" width="34" height="71" rx="14"/>
-    <rect class="z" data-z="mid" x="34" y="72" width="32" height="71" rx="12"/>
-    <rect class="z" data-z="R" x="66" y="72" width="34" height="71" rx="14"/>
-    <rect class="z" data-z="tail" x="0" y="145" width="100" height="70" rx="20"/>
-    <text x="50" y="40">${T.pop[1]}</text><text x="50" y="182">${T.pop[0]}</text><text class="s" x="50" y="200">↖ ↑ ↗ FLICK</text>
-    <text class="s" x="17" y="96">▲</text><text class="s" x="17" y="112">FLIP</text><text class="s" x="17" y="128">▼</text>
-    <text class="s" x="83" y="96">▲</text><text class="s" x="83" y="112">FLIP</text><text class="s" x="83" y="128">▼</text>
-    <text class="s" x="50" y="112">⟳</text></svg>`;
-  requestAnimationFrame(layoutHint);
-}
-function padZoneOn(z) { document.querySelectorAll('#pad .z').forEach(r => r.classList.toggle('on', r.dataset.z === z)); }
+function renderPad() { requestAnimationFrame(layoutHint); }
+function padZoneOn() {}
 
 /* ---------------- goals ---------------- */
 function openGoals() {
@@ -1287,7 +1261,7 @@ function renderHowto() {
 }
 const vm = $('#vmus'), vs = $('#vsfx');
 vm.value = Math.round(AU.vm * 100); vs.value = Math.round(AU.vs * 100);
-const syncVol = () => { $('#omus').textContent = vm.value + '%'; $('#osfx').textContent = vs.value + '%'; AU.vm = vm.value / 100; AU.vs = vs.value / 100; store.set('vmus', +vm.value); store.set('vsfx', +vs.value); if (AU.ctx) { AU.mus.gain.value = AU.vm * 0.5; AU.sfx.gain.value = AU.vs; } };
+const syncVol = () => { $('#omus').textContent = vm.value + '%'; $('#osfx').textContent = vs.value + '%'; AU.vm = vm.value / 100; AU.vs = vs.value / 100; store.set('vmus2', +vm.value); store.set('vsfx', +vs.value); if (AU.ctx) { AU.mus.gain.value = AU.vm * 0.5; AU.sfx.gain.value = AU.vs; } };
 $('#hdOn').checked = HD; $('#hdOn').addEventListener('change', e => { store.set('hd', e.target.checked); location.reload(); });
 $('#rOn').checked = store.get('replayOn', true); $('#rOn').addEventListener('change', e => store.set('replayOn', e.target.checked));
 vm.addEventListener('input', syncVol); vs.addEventListener('input', syncVol); syncVol();
@@ -1301,7 +1275,14 @@ const touchEl = $('#touch'), joyEl = $('#joy'), knob = joyEl.querySelector('i');
 let joy = null;           // {id, cx, cy}
 let pt = null;            // trick-pad touch
 const JR = 56;
-function padRect() { return $('#pad').getBoundingClientRect(); }
+// Tricks are done on the vehicle itself: this box follows it on screen (nose = top third, tail = bottom third, sides = middle)
+const boardScr = { x: -1, y: -1 };
+function padRect() {
+  const w = clamp(innerWidth * 0.38, 120, 200), h = Math.min(w * 2.1, innerHeight * 0.5);
+  const cx = boardScr.x < 0 ? innerWidth / 2 : boardScr.x, cy = boardScr.y < 0 ? innerHeight * 0.72 : boardScr.y;
+  const top = clamp(cy - h / 2, innerHeight * 0.25, innerHeight - h - 8), left = clamp(cx - w / 2, 4, innerWidth - w - 4);
+  return { left, top, width: w, height: h, right: left + w, bottom: top + h };
+}
 function padZone(x, y) {
   const r = padRect(), lx = (x - r.left) / r.width, ly = (y - r.top) / r.height;
   if (ly < 0.33) return 'nose'; if (ly > 0.67) return 'tail';
@@ -1319,7 +1300,7 @@ touchEl.addEventListener('pointerdown', e => {
       if (!pt.two && !pt.circling && (!pt.decided || performance.now() - pt.t0 < 160)) {
         pt.two = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, a0: { x: pt.x, y: pt.y } };
         if (pt.decided && P.trick && P.trick.t < 0.15) { P.trick = null; P.queued = null; } // undo a one-finger read the second finger overrides
-        pt.decided = false; pt.pend = 0;
+        pt.decided = false; pt.pend = 0; showDot(e.clientX, e.clientY, true);
       }
       return;
     }
@@ -1349,7 +1330,7 @@ touchEl.addEventListener('pointermove', e => {
   }
   if (pt && pt.two && (e.pointerId === pt.id || e.pointerId === pt.two.id)) {
     const f = e.pointerId === pt.id ? pt : pt.two; f.x = e.clientX; f.y = e.clientY;
-    if (f === pt) showDot(e.clientX, e.clientY);
+    showDot(e.clientX, e.clientY, f !== pt);
     if (!pt.decided) readTwo();
     return;
   }
@@ -1411,10 +1392,10 @@ const lift = e => {
       else if (pt.pend) doTrick('shove', pt.pend);
       else if (pt.kind === 'pop' && quick && Math.hypot(dx, dy) > w * 0.22) doTrick(...flickDir(dx, dy)); // short, fast flick read on release
     }
-    pt = null; padZoneOn(null); $('#pdot').style.display = 'none'; $('#spinRing').style.display = 'none'; input.grab = false; }
+    pt = null; padZoneOn(null); $('#pdot').style.display = 'none'; $('#pdot2').style.display = 'none'; $('#spinRing').style.display = 'none'; input.grab = false; }
 };
 touchEl.addEventListener('pointerup', lift); touchEl.addEventListener('pointercancel', lift);
-function showDot(x, y) { const d = $('#pdot'); d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px'; }
+function showDot(x, y, second) { const d = $(second ? '#pdot2' : '#pdot'); d.style.display = 'block'; d.style.left = x + 'px'; d.style.top = y + 'px'; }
 function readTouch() {
   if (!pt) return;
   if (pt.two) { input.grab = false; return; }
@@ -1794,6 +1775,8 @@ function sync(dt, t) {
   camLook.lerp(new THREE.Vector3(P.x + fx * 1.4, P.y + 0.35, P.z + fz * 1.4), 1 - Math.exp(-10 * dt));
   camera.position.copy(camPos); camera.lookAt(camLook);
   if (window.__fp && __fp.cam) { const c = __fp.cam; camera.position.set(P.x + c[0], P.y + c[1], P.z + c[2]); camera.lookAt(P.x, P.y + c[3], P.z); }
+  _v3.copy(vehicle.position); _v3.y += mode === 'bmx' ? 0.45 : mode === 'scooter' ? 0.2 : 0.08; _v3.project(camera);
+  if (_v3.z < 1) { const sx = (_v3.x + 1) / 2 * innerWidth, sy = (1 - _v3.y) / 2 * innerHeight, k = boardScr.x < 0 ? 1 : 1 - Math.exp(-12 * dt); boardScr.x += (sx - boardScr.x) * k; boardScr.y += (sy - boardScr.y) * k; }
   sun.position.set(P.x + 6, 14, P.z + 5); sun.target.position.set(P.x, 0, P.z);
   // grind glow
   const grinding = P.state === 'grind' && P.rail;
