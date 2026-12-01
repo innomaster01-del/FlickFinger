@@ -47,10 +47,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--c);color:#fff;to
 .pill{pointer-events:auto;border:0;cursor:pointer;background:rgba(0,0,0,.28);color:#fff;border-radius:999px;padding:0 14px;height:36px;font:700 14px Rubik,sans-serif;display:flex;gap:6px;align-items:center}
 .pill b{color:var(--hi)}
 .score{color:var(--hi)}
-#feed{position:fixed;left:0;right:0;top:31%;text-align:center;pointer-events:none;padding:0 16px}
+#feed{position:fixed;left:0;right:0;top:max(25%,calc(env(safe-area-inset-top) + 196px));text-align:center;pointer-events:none;padding:0 16px}
 #tricks{font:clamp(22px,7vw,40px)/1.05 Anton,Rubik,sans-serif;text-shadow:0 3px 0 var(--deep),0 0 24px rgba(0,0,0,.25);text-wrap:balance}
 #pts{font:clamp(18px,5vw,26px) Anton,Rubik,sans-serif;color:var(--hi);text-shadow:0 2px 0 var(--deep);margin-top:4px}
-#flash{font:clamp(40px,13vw,72px)/1 Anton,Rubik,sans-serif;font-style:italic;margin-top:6px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+#flash{font:clamp(34px,10vw,60px)/1 Anton,Rubik,sans-serif;font-style:italic;margin-top:6px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
 #flash.show{opacity:1;transform:scale(1)}
 #flash.bail{color:#111;text-shadow:0 3px 0 #fff}
 #flash.perfect{color:var(--hi);text-shadow:0 4px 0 var(--deep)}
@@ -1530,7 +1530,7 @@ touchEl.addEventListener('pointerup', lift); touchEl.addEventListener('pointerca
    lift both together = ollie · flick a finger and lift = trick (same compass as classic) · two-finger flicks = scissor / split / pinch
    in the air: circle = spin · hold still = grab */
 let ctrlMode = TOUCH ? store.get('ctrl', 'classic') : 'classic';
-const FM = { ptrs: new Map(), lifted: [], timer: 0, c0: null, steer: 0, circ: null };
+const FM = { ptrs: new Map(), lifted: [], timer: 0, c0: null, steer: 0, circ: null, anchor: null, off: { x: 0, y: 0 }, by: null };
 const fmCentroid = () => { let x = 0, y = 0; for (const p of FM.ptrs.values()) { x += p.x; y += p.y; } const n = FM.ptrs.size || 1; return { x: x / n, y: y / n }; };
 function fmDots() { const a = [...FM.ptrs.values()]; ['#pdot', '#pdot2'].forEach((s, i) => { const d = $(s); if (a[i]) { d.style.display = 'block'; d.style.left = a[i].x + 'px'; d.style.top = a[i].y + 'px'; } else d.style.display = 'none'; }); }
 function fingerDown(e) {
@@ -1989,11 +1989,28 @@ function sync(dt, t) {
   // finger mode: a close fingerboard view, the board big in the lower half of the screen where the fingers rest
   const fmc = TOUCH && ctrlMode === 'finger', FC = FCAM[mode];
   const dist = fmc ? FC[0] + Math.min(P.speed, 14) * 0.01 : cd * (portrait ? 1.15 : 1) + Math.min(P.speed, 14) * 0.03, side = P.state === 'grind' ? (fmc ? 0.2 : 0.75) : 0;
-  const tgt = new THREE.Vector3(P.x - fx * dist + fz * side, Math.max(P.y, gh) + (fmc ? FC[1] : chh) + (P.state === 'air' ? (fmc ? 0.12 : 0.4) : P.state === 'grind' ? (fmc ? 0.08 : 0.35) : 0), P.z - fz * dist - fx * side);
+  // finger mode: the camera rides on the board (no lag) at the height of the ground under it, so the board stays under the fingers
+  // and only a jump lifts it off them
+  let baseY = Math.max(P.y, gh);
+  if (fmc) { const raw = P.state === 'grind' || P.state === 'bail' ? P.y : Math.min(P.y, gh + 0.02); FM.by = FM.by == null ? raw : FM.by + (raw - FM.by) * (1 - Math.exp(-(P.state === 'air' ? 6 : 30) * dt)); baseY = FM.by; }
+  const tgt = new THREE.Vector3(P.x - fx * dist + fz * side, baseY + (fmc ? FC[1] : chh) + (fmc ? 0 : P.state === 'air' ? 0.4 : P.state === 'grind' ? 0.35 : 0), P.z - fz * dist - fx * side);
   const cg = H(tgt.x, tgt.z), minH = fmc ? FC[1] * 0.6 : 0.5; if (tgt.y < cg + minH) tgt.y = cg + minH;
-  camPos.lerp(tgt, 1 - Math.exp(-(P.state === 'air' ? 3.5 : 6) * dt));
-  { const la = fmc ? FC[2] : 1.4, ly = fmc ? FC[3] : 0.35; camLook.lerp(new THREE.Vector3(P.x + fx * la, P.y + ly, P.z + fz * la), 1 - Math.exp(-10 * dt)); }
+  const la = fmc ? FC[2] : 1.4, ly = fmc ? FC[3] : 0.35, lookT = new THREE.Vector3(P.x + fx * la, (fmc ? baseY : P.y) + ly, P.z + fz * la);
+  if (fmc) { const k = 1 - Math.exp(-30 * dt); camPos.lerp(tgt, k); camLook.lerp(lookT, k); }
+  else { camPos.lerp(tgt, 1 - Math.exp(-(P.state === 'air' ? 3.5 : 6) * dt)); camLook.lerp(lookT, 1 - Math.exp(-10 * dt)); }
   camera.position.copy(camPos); camera.lookAt(camLook);
+  // ...and the picture is shifted (a lens shift, no change of perspective) so the board sits exactly where the fingers are
+  if (fmc) {
+    if (camera.view && camera.view.enabled) camera.clearViewOffset();
+    camera.updateMatrixWorld();
+    _v3.set(P.x, baseY + (mode === 'bmx' ? 0.3 : mode === 'scooter' ? 0.1 : 0.05), P.z).project(camera);
+    const W = innerWidth, Hh = innerHeight;
+    if (FM.ptrs.size && P.state !== 'air') { const c = fmCentroid(); FM.anchor = { x: c.x, y: c.y }; }
+    const a = FM.anchor || { x: W / 2, y: Hh * 0.7 }, ax = clamp(a.x, W * 0.2, W * 0.8), ay = clamp(a.y, Hh * 0.5, Hh * 0.88);
+    const sx = (_v3.x + 1) / 2 * W, sy = (1 - _v3.y) / 2 * Hh, kk = 1 - Math.exp(-25 * dt);
+    FM.off.x += (clamp(sx - ax, -W * 0.4, W * 0.4) - FM.off.x) * kk; FM.off.y += (clamp(sy - ay, -Hh * 0.45, Hh * 0.45) - FM.off.y) * kk;
+    camera.setViewOffset(W, Hh, FM.off.x, FM.off.y, W, Hh);
+  } else if (camera.view && camera.view.enabled) camera.clearViewOffset();
   if (window.__fp && __fp.cam) { const c = __fp.cam; camera.position.set(P.x + c[0], P.y + c[1], P.z + c[2]); camera.lookAt(P.x, P.y + c[3], P.z); }
   _v3.copy(vehicle.position); _v3.y += mode === 'bmx' ? 0.45 : mode === 'scooter' ? 0.2 : 0.08; _v3.project(camera);
   if (_v3.z < 1) { const sx = (_v3.x + 1) / 2 * innerWidth, sy = (1 - _v3.y) / 2 * innerHeight, k = boardScr.x < 0 ? 1 : 1 - Math.exp(-12 * dt); boardScr.x += (sx - boardScr.x) * k; boardScr.y += (sy - boardScr.y) * k; }
@@ -2019,6 +2036,7 @@ function queueReplay() {
   replayQueued = { from: P.airStart - 0.45, at: time + 0.55 };
 }
 function startReplay() {
+  if (camera.view && camera.view.enabled) camera.clearViewOffset();
   const q = replayQueued; replayQueued = null;
   const frames = REC.filter(f => f.t >= q.from);
   if (frames.length < 12 || !frames.some(f => f.air)) return;
