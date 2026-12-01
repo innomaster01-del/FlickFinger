@@ -1282,7 +1282,7 @@ function setHint(s) {
 }
 function layoutHint() {
   const el = $('#hint');
-  if (TOUCH) { el.style.bottom = 'calc(env(safe-area-inset-bottom) + 200px)'; el.style.left = '16px'; el.style.right = '16px'; }
+  if (TOUCH) { el.style.bottom = ctrlMode === 'finger' ? 'calc(env(safe-area-inset-bottom) + 10px)' : 'calc(env(safe-area-inset-bottom) + 200px)'; el.style.left = '16px'; el.style.right = '16px'; }
   else { el.style.bottom = '24px'; el.style.left = '300px'; el.style.right = '260px'; }
 }
 
@@ -1601,7 +1601,7 @@ function setCtrl(m) {
   document.body.classList.toggle('fmode', ctrlMode === 'finger');
   FM.ptrs.clear(); FM.lifted = []; FM.c0 = null; pt = null; joy = null; input.push = input.steer = 0; input.grab = false;
   document.querySelectorAll('.ctrlsw button[data-c]').forEach(b => b.classList.toggle('on', b.dataset.c === ctrlMode));
-  const h = hintState; hintState = ''; setHint(h || 'start'); renderHowto(); resize();
+  const h = hintState; hintState = ''; setHint(h || 'start'); renderHowto(); resize(); layoutHint();
 }
 {
   const html = `<button data-c="classic">${TX.classic}</button><button data-c="finger">${TX.finger}</button>`;
@@ -2057,7 +2057,7 @@ function frameAt(tt) {
   const a = F[i], b = F[i + 1] || a; return [a, b, b.t > a.t ? clamp((tt - a.t) / (b.t - a.t), 0, 1) : 0];
 }
 // finger-mode camera per discipline: [distance behind, height, look-ahead, look height]
-const FCAM = { skate: [0.5, 0.4, 0.55, 0], inline: [0.55, 0.48, 0.45, 0.1], scooter: [0.95, 0.8, 0.6, 0.2], bmx: [1.25, 1.0, 0.7, 0.3] };
+const FCAM = { skate: [0.78, 0.62, 0.6, 0], inline: [0.8, 0.66, 0.5, 0.1], scooter: [1.25, 1.05, 0.65, 0.2], bmx: [1.6, 1.3, 0.75, 0.3] };
 const RDIST = { skate: 1.2, inline: 1.45, scooter: 1.9, bmx: 2.3 };
 function updateReplay(rawDt) {
   const R = replay;
